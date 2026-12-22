@@ -198,6 +198,10 @@ ol.passi li { margin: 4px 0; }
 ul.cronologia { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow: auto; }
 ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: .92rem; }
 #accesso form h2 { margin-top: 0; }
+#stato-archivio { margin: 4px 0 10px; }
+#stato-archivio button { margin-left: 6px; }
+#archivio details { margin-top: 14px; }
+#archivio summary { cursor: pointer; color: var(--tinta); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -209,6 +213,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
 
 <template id="t-elenco">
   <div class="testa"><h1>Verbali</h1><div class="comandi"><label class="bottone" title="Apri i file ricevuti dai colleghi">Importa ricevuti <input type="file" id="importa-elenco" accept=".json,.txt,application/json,text/plain" multiple></label><a class="bottone primario" href="#nuovo">Nuovo verbale</a></div></div>
+  <p class="tenue" id="stato-archivio" hidden></p>
   <p class="avviso giallo" id="avviso-scadute" hidden></p>
   <p class="avviso attenzione" id="avviso-sigla" hidden>Prima di tutto scegli la sigla di questo dispositivo, diversa per ogni PC, tablet o telefono. <a href="#impostazioni">Vai alle Impostazioni</a></p>
   <p class="avviso attenzione" id="avviso-copia" hidden>I verbali sono solo su questo dispositivo e non ne hai fatto una copia nell'ultima settimana. <a href="#impostazioni">Esporta i verbali</a></p>
@@ -279,7 +284,8 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
   <datalist id="persone"></datalist>
   <p id="esito" role="status"></p>
   <div class="azioni">
-    <button type="button" class="primario" data-azione="invia" title="Manda PDF e file da importare con WhatsApp, posta o altro">Invia</button>
+    <button type="button" class="primario" data-azione="invia" title="Manda il verbale al responsabile">Invia</button>
+    <button type="button" data-azione="condividi" title="Manda PDF e file da importare con WhatsApp, posta o altro">WhatsApp / email</button>
     <button type="button" data-azione="pdf">Crea PDF</button>
     <button type="button" data-azione="docx">Crea Word</button>
     <button type="button" data-azione="correggi">Correggi testo</button>
@@ -354,6 +360,28 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
     <button class="primario">Salva</button>
     <p class="avviso-testo" id="esito-imp" role="status"></p>
   </form>
+  <section class="scheda" id="archivio">
+    <h2>Archivio comune</h2>
+    <div id="archivio-scollegato">
+      <p>Con l'archivio comune il tasto <strong>Invia</strong> manda il verbale al responsabile, che lo vede comparire nella sua app. Senza internet il verbale parte appena torna la rete.</p>
+      <label>Sei un collega? Incolla il link d'invito che hai ricevuto <input id="invito" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…#collega=…"></label>
+      <div class="comandi"><button type="button" class="primario" id="invito-collega">Collega</button></div>
+      <details>
+        <summary>Sei il responsabile? Collega il tuo script Google</summary>
+        <label>Indirizzo dello script (finisce con /exec) <input id="url-script" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <div class="comandi"><button type="button" id="collega-capo">Collega come responsabile</button></div>
+      </details>
+    </div>
+    <div id="archivio-collegato" hidden>
+      <p id="archivio-ruolo"></p>
+      <div class="comandi" id="archivio-capo" hidden>
+        <button type="button" class="primario" id="link-colleghi">Manda il link ai colleghi</button>
+        <button type="button" id="link-capo" title="Per collegare un altro tuo dispositivo come responsabile">Link per un mio altro dispositivo</button>
+      </div>
+      <div class="comandi"><button type="button" id="scollega">Scollega</button></div>
+    </div>
+    <p class="tenue" id="esito-archivio" role="status"></p>
+  </section>
   <section class="scheda">
     <h2>Spostare i verbali e fare copie</h2>
     <p>I verbali sono salvati <strong>solo in questo browser, su questo dispositivo</strong>. Non servono internet né account. Se cancelli i dati del browser o cambi browser, non li ritrovi: esportali spesso.</p>
@@ -415,7 +443,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
 <script>
 "use strict";
 // Dati e testi usati sia dalle pagine sia dai documenti.
-const VERSIONE = "1.2 offline (nome all'accesso, cronologia, tasto Invia)";
+const VERSIONE = "1.3 (archivio comune: Invia al responsabile)";
 /** Identificativo casuale; funziona anche dove crypto.randomUUID non c'è (pagina aperta da file su browser vecchi). */
 function uuid() {
   if (window.crypto?.randomUUID) return crypto.randomUUID();
@@ -1428,7 +1456,23 @@ async function paginaElenco() {
   const [elenco, imp] = await Promise.all([tutti(), impostazioni()]);
   const verbali = elenco.sort(piuRecente);
   mostra("t-elenco");
-  const cerca = $("#cerca"), filtro = $("#filtro");
+  const cerca = $("#cerca"), filtro = $("#filtro"), arch = collegamento(imp), inviati = imp.inviati ?? {};
+  if (arch) {
+    const st = $("#stato-archivio"), attesa = verbali.filter((r) => r.condiviso && (inviati[r.id] ?? -1) < r.versione).length;
+    const righe = [arch.ruolo === "capo" ? "Archivio comune collegato: qui compaiono da soli i verbali inviati dai colleghi." : "Collegato all'archivio comune: Invia manda il verbale al responsabile."];
+    if (imp.ultima_sincronia) righe.push(`Ultimo controllo: ${quando(imp.ultima_sincronia)}.`);
+    if (attesa) righe.push(`${attesa === 1 ? "Un verbale" : attesa + " verbali"} in attesa di invio.`);
+    if (erroreArchivio) righe.push(erroreArchivio);
+    const b = elemento("button", "Aggiorna", "piccolo");
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await sincronizza(); erroreArchivio = ""; } catch (e) { erroreArchivio = e.message; }
+      await disegnaPagina();
+    });
+    st.append(righe.join(" ") + " ", b);
+    st.hidden = false;
+  }
   $("#importa-elenco").addEventListener("change", async (e) => {
     if (!e.target.files.length) return;
     let testo, classe = "";
@@ -1463,7 +1507,8 @@ async function paginaElenco() {
       if (r.verbale.centro_tipo) a.append(elemento("span", nomeCentro(r.verbale), "tenue"));
       const sotto = elemento("span", "", "sotto");
       const ultimo = pulisciStoria(r.storia).at(-1)?.chi;
-      sotto.append(elemento("span", [codiceDocumento(r), dataLunga(r.verbale.data), ultimo && "ultima modifica: " + ultimo].filter(Boolean).join(" · ")),
+      const invio = !arch || !r.condiviso ? "" : (inviati[r.id] ?? -1) < r.versione ? "in attesa di invio" : arch.ruolo === "capo" ? "" : "✓ inviato";
+      sotto.append(elemento("span", [codiceDocumento(r), dataLunga(r.verbale.data), ultimo && "ultima modifica: " + ultimo, invio].filter(Boolean).join(" · ")),
         elemento("span", r.stato === "bozza" ? "Bozza" : "Definitivo", "stato " + r.stato));
       a.append(sotto);
       li.append(a);
@@ -1632,7 +1677,7 @@ async function paginaVerbale(id) {
   };
 
   // ---- salvataggio automatico: una modifica per volta, in ordine
-  let timer = 0, daSalvare = false, coda = Promise.resolve(), firma = "", dopoSalvato = "";
+  let timer = 0, daSalvare = false, coda = Promise.resolve(), firma = "", dopoSalvato = "", rinvio = 0;
   const scrivi = (cambia, cosa = "Modificato") => {
     coda = coda.catch(() => {}).then(async () => {
       const ora = await uno(r.id);
@@ -1668,6 +1713,7 @@ async function paginaVerbale(id) {
     if (attuale === "#nuovo") vai("#v-" + r.id, true);
     intesta();
     if (!daSalvare) { di(dopoSalvato ? `${dopoSalvato} Salvato.` : "Salvato", "ok"); dopoSalvato = ""; }
+    if (r.condiviso) { clearTimeout(rinvio); rinvio = setTimeout(sincronizzaSilenzioso, 8000); }
     return undefined;
   };
   const cambiato = () => {
@@ -1703,6 +1749,7 @@ async function paginaVerbale(id) {
     },
     pdf: () => creaFile("pdf"),
     invia: () => invia(),
+    condividi: () => condividi(),
     /** Nuovo verbale con stesso centro, persone e azioni aperte; data e ora dalla "prossima riunione". */
     async seguito() {
       await salva();
@@ -1787,8 +1834,21 @@ async function paginaVerbale(id) {
       vai("#elenco");
     },
   };
-  /** Invia: PDF da leggere + file del verbale da importare, con WhatsApp, email o altro. */
+  /** Invia all'archivio comune; se non c'è, come Condividi. */
   async function invia() {
+    if (!collegamento(await impostazioni())) return condividi();
+    await salva();
+    await scrivi((n) => ({ ...n, condiviso: true }), "Inviato al responsabile");
+    intesta();
+    if (navigator.onLine === false) { di("Nessuna rete: il verbale partirà da solo appena torna internet.", "ok"); return; }
+    di("Invio…");
+    try {
+      await sincronizza();
+      di("Verbale inviato al responsabile. Se lo modifichi, la nuova versione parte da sola.", "ok");
+    } catch (e) { di(`${e.message} Il verbale resta in coda e partirà da solo.`, "errore"); }
+  }
+  /** Condividi: PDF da leggere + file del verbale da importare, con WhatsApp, email o altro. */
+  async function condividi() {
     await salva();
     di("Preparo l'invio…");
     const { creaDocumento } = await caricaModulo();
@@ -2113,6 +2173,42 @@ async function paginaImpostazioni(messaggio = "", classe = "") {
     }
     scrollTo(0, 0);
   });
+  // ---- archivio comune
+  const arch = collegamento(imp), esitoArch = (x, errore = false) => { $("#esito-archivio").textContent = x; $("#esito-archivio").className = errore ? "avviso-testo" : "tenue"; };
+  $("#archivio-scollegato").hidden = Boolean(arch);
+  $("#archivio-collegato").hidden = !arch;
+  $("#archivio-capo").hidden = arch?.ruolo !== "capo";
+  if (arch) $("#archivio-ruolo").textContent = arch.ruolo === "capo" ? "Questo dispositivo è collegato come responsabile: qui arrivano i verbali dei colleghi." : "Questo dispositivo è collegato come collega: con Invia i verbali vanno al responsabile.";
+  $("#invito-collega").addEventListener("click", async () => {
+    const x = leggiInvito($("#invito").value);
+    if (!x) { esitoArch("Questo non è un link d'invito valido: copialo intero dal messaggio ricevuto.", true); return; }
+    if (await collegaConInvito(x)) await paginaImpostazioni("Collegato all'archivio comune.");
+  });
+  $("#collega-capo").addEventListener("click", async (e) => {
+    const url = $("#url-script").value.trim();
+    if (!URL_SCRIPT.test(url)) { esitoArch("L'indirizzo deve iniziare con https://script.google.com/ e finire con /exec.", true); return; }
+    e.target.disabled = true;
+    esitoArch("Collegamento in corso…");
+    try {
+      const x = await chiamaArchivio({ url, chiave: "" }, { azione: "configura" });
+      await imposta({ archivio: { url, chiave: x.capo, ruolo: "capo", invio: x.invio }, ricevuto_fino: 0 });
+      sincronizzaSilenzioso();
+      await paginaImpostazioni("Archivio comune collegato. Ora manda ai colleghi il link d'invito.");
+    } catch (err) { e.target.disabled = false; esitoArch(err.message, true); }
+  });
+  const mandaLink = async (testo, titolo) => {
+    try { if (navigator.share) { await navigator.share({ title: titolo, text: testo }); return; } } catch (err) { if (err?.name === "AbortError") return; }
+    esitoArch((await copiaTesto(testo)) ? "Link copiato: incollalo in un messaggio." : testo);
+  };
+  if (arch?.ruolo === "capo") {
+    $("#link-colleghi").addEventListener("click", () => mandaLink(`Apri questo link per collegare l'app Verbali COGECO7 e inviarmi i verbali:\n${linkInvito(arch.url, arch.invio, "collega")}\n\nSe l'app è già installata, copia il link e incollalo nell'app in Impostazioni › Archivio comune.`, "Invito app Verbali"));
+    $("#link-capo").addEventListener("click", () => mandaLink(linkInvito(arch.url, arch.chiave, "capo"), "Link del responsabile"));
+  }
+  $("#scollega").addEventListener("click", async () => {
+    if (!(await chiedi("Scollegare questo dispositivo dall'archivio comune? I verbali già presenti restano qui.", "Scollega"))) return;
+    await imposta({ archivio: null });
+    await paginaImpostazioni("Dispositivo scollegato dall'archivio comune.");
+  });
   $("#versione").textContent = `Versione ${VERSIONE}`;
 }
 
@@ -2129,7 +2225,7 @@ async function ripristina(dati) {
       id: r.id, stato: numero && r.stato === "definitivo" ? "definitivo" : "bozza", centro: numero ? r.centro : "", anno: numero ? r.anno : null,
       numero, sigla: numero ? r.sigla : "", revisione: intero(r.revisione), versione: intero(r.versione), creato: momento(r.creato),
       modificato: momento(r.modificato), verbale: pulisciVerbale(r.verbale),
-      firme: numero && r.stato === "definitivo" ? pulisciFirme(r.firme) : {}, storia: pulisciStoria(r.storia),
+      firme: numero && r.stato === "definitivo" ? pulisciFirme(r.firme) : {}, storia: pulisciStoria(r.storia), condiviso: r.condiviso === true,
     };
   });
   let nuovi = 0, aggiornati = 0;
@@ -2150,6 +2246,83 @@ async function ripristina(dati) {
   return { nuovi, aggiornati };
 }
 
+// ---------------------------------------------------------------- archivio comune (Google Drive del responsabile)
+// I verbali inviati vanno in uno script Google del responsabile. Indirizzo e chiave arrivano con il link d'invito:
+// non sono scritti nel codice, che è pubblico.
+
+const SITO = "https://gseritti-commits.github.io/verbali-cogeco7/";
+const URL_SCRIPT = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+const collegamento = (imp) => (imp.archivio?.url && imp.archivio?.chiave ? imp.archivio : null);
+async function chiamaArchivio(arch, dati) {
+  let risposta, x;
+  try {
+    risposta = await fetch(arch.url, { method: "POST", body: JSON.stringify({ ...dati, chiave: arch.chiave ?? "" }), redirect: "follow" });
+  } catch { throw new Error("Archivio comune non raggiungibile: serve internet."); }
+  try { x = await risposta.json(); } catch { throw new Error("L'archivio comune non risponde come dovrebbe: controlla l'indirizzo dello script."); }
+  if (!x?.ok) throw new Error(x?.errore || "Errore dell'archivio comune.");
+  return x;
+}
+const linkInvito = (url, chiave, ruolo) => `${SITO}#${ruolo === "capo" ? "responsabile" : "collega"}=${encodeURIComponent(btoa(JSON.stringify({ u: url, k: chiave })))}`;
+function leggiInvito(testo) {
+  const m = /#(collega|responsabile)=([^&\s]+)/.exec(testo ?? "");
+  if (!m) return null;
+  try {
+    const x = JSON.parse(atob(decodeURIComponent(m[2])));
+    if (URL_SCRIPT.test(x.u) && /^[a-f0-9]{20,64}$/.test(x.k)) return { url: x.u, chiave: x.k, ruolo: m[1] === "responsabile" ? "capo" : "collega" };
+  } catch { /* link rovinato */ }
+  return null;
+}
+async function collegaConInvito(arch) {
+  const capo = arch.ruolo === "capo";
+  const domanda = capo ? "Collegare questo dispositivo all'archivio comune come responsabile? Qui compariranno i verbali inviati dai colleghi."
+    : "Collegare quest'app all'archivio comune? Con il tasto Invia i tuoi verbali arriveranno al responsabile.";
+  if (!(await chiedi(domanda, "Collega"))) return false;
+  await imposta({ archivio: arch, ricevuto_fino: 0 });
+  sincronizzaSilenzioso();
+  return true;
+}
+
+let sincronizzando = null, erroreArchivio = "";
+/** Manda i verbali inviati e modificati; sul dispositivo del responsabile riceve quelli dei colleghi. */
+function sincronizza() {
+  sincronizzando ??= (async () => {
+    const imp = await impostazioni(), arch = collegamento(imp);
+    if (!arch) return { cambiati: 0, inviati: 0 };
+    const inviati = { ...(imp.inviati ?? {}) };
+    const daInviare = (await tutti()).filter((r) => r.condiviso && (inviati[r.id] ?? -1) < r.versione);
+    for (let i = 0; i < daInviare.length; i += 5) {
+      const gruppo = daInviare.slice(i, i + 5), x = await chiamaArchivio(arch, { azione: "invia", verbali: gruppo });
+      for (const r of gruppo) if (x.salvati?.includes(r.id)) inviati[r.id] = r.versione;
+      await imposta({ inviati });
+    }
+    let cambiati = 0;
+    if (arch.ruolo === "capo") {
+      const x = await chiamaArchivio(arch, { azione: "ricevi", dopo: Math.max(0, (imp.ricevuto_fino ?? 0) - 120000) });
+      const arrivati = (Array.isArray(x.verbali) ? x.verbali : []).map((r) => ({ ...r, condiviso: true }));
+      if (arrivati.length) {
+        const esito = await ripristina({ tipo: "verbali-cogeco7", verbali: arrivati });
+        cambiati = esito.nuovi + esito.aggiornati;
+        for (const r of arrivati) if ((inviati[r.id] ?? -1) < r.versione) inviati[r.id] = r.versione;  // arrivano dall'archivio: non si rimandano
+      }
+      await imposta({ inviati, ricevuto_fino: Number(x.ora) || Date.now() });
+    }
+    await imposta({ ultima_sincronia: adesso() });
+    return { cambiati, inviati: daInviare.length };
+  })().finally(() => { sincronizzando = null; });
+  return sincronizzando;
+}
+/** In sottofondo: senza rete non fa nulla; i verbali restano in coda. */
+async function sincronizzaSilenzioso() {
+  if (navigator.onLine === false) return;
+  try {
+    const x = await sincronizza();
+    erroreArchivio = "";
+    if (attuale === "#elenco" && (x.cambiati || x.inviati) && !$("#cerca")?.value) disegnaPagina();
+  } catch (e) { erroreArchivio = e.message; }
+}
+window.addEventListener("online", sincronizzaSilenzioso);
+setInterval(() => { if (document.visibilityState === "visible") sincronizzaSilenzioso(); }, 3 * 60000);
+
 // ---------------------------------------------------------------- navigazione
 
 let attuale = "";
@@ -2159,6 +2332,13 @@ function vai(meta, soloNome = false) {
 }
 let giro = 0;
 async function naviga() {
+  const invito = leggiInvito(location.hash);
+  if (invito) {
+    location.replace("#elenco");
+    try {
+      if (await collegaConInvito(invito)) attuale = "";
+    } catch { /* si vede nelle Impostazioni */ }
+  }
   const meta = location.hash || "#elenco";
   if (meta === attuale) return;
   const mio = ++giro;
@@ -2198,6 +2378,7 @@ async function disegnaPagina() {
 }
 window.addEventListener("hashchange", naviga);
 document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") sincronizzaSilenzioso();
   if (document.visibilityState === "visible" && attuale === "#elenco" && !$("#cerca")?.value && !$("#filtro")?.value) disegnaPagina();
 });
 
@@ -2211,7 +2392,8 @@ $("#utente").addEventListener("click", () => { chiediNome(false).catch(() => {})
     mostraUtente();
     if (!utente) await chiediNome(true);
   } catch { /* l'errore dell'archivio si vede nella pagina */ }
-  naviga();
+  await naviga();
+  sincronizzaSilenzioso();
 })();
 
 </script>

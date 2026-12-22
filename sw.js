@@ -1,5 +1,5 @@
 // Tiene l'app nel telefono: dopo la prima apertura funziona senza internet.
-const CACHE = "verbali-1.2.0";
+const CACHE = "verbali-1.3.0";
 const FILE = ["./", "./index.html", "./manifest.webmanifest", "./icona-192.png", "./icona-512.png", "./icona-512-maskable.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

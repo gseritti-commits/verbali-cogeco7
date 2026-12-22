@@ -202,6 +202,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
 #stato-archivio button { margin-left: 6px; }
 #archivio details { margin-top: 14px; }
 #archivio summary { cursor: pointer; color: var(--tinta); font-weight: 600; }
+#stato-archivio.errore-archivio { color: var(--rosso); }
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
         <button type="button" class="primario" id="link-colleghi">Manda il link ai colleghi</button>
         <button type="button" id="link-capo" title="Per collegare un altro tuo dispositivo come responsabile">Link per un mio altro dispositivo</button>
       </div>
-      <div class="comandi"><button type="button" id="scollega">Scollega</button></div>
+      <div class="comandi"><button type="button" id="prova-archivio">Prova collegamento</button><button type="button" id="scollega">Scollega</button></div>
     </div>
     <p class="tenue" id="esito-archivio" role="status"></p>
   </section>
@@ -443,7 +444,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
 <script>
 "use strict";
 // Dati e testi usati sia dalle pagine sia dai documenti.
-const VERSIONE = "1.3 (archivio comune: Invia al responsabile)";
+const VERSIONE = "1.4 (archivio comune: Invia al responsabile)";
 /** Identificativo casuale; funziona anche dove crypto.randomUUID non c'è (pagina aperta da file su browser vecchi). */
 function uuid() {
   if (window.crypto?.randomUUID) return crypto.randomUUID();
@@ -1471,6 +1472,12 @@ async function paginaElenco() {
       await disegnaPagina();
     });
     st.append(righe.join(" ") + " ", b);
+    st.classList.toggle("errore-archivio", Boolean(erroreArchivio) || attesa > 0);
+    st.hidden = false;
+  } else {
+    const st = $("#stato-archivio"), link = elemento("a", "Collegala in Impostazioni › Archivio comune");
+    link.href = "#impostazioni";
+    st.append("Questa app non è collegata all'archivio comune: i verbali non arrivano e non partono da soli. ", link);
     st.hidden = false;
   }
   $("#importa-elenco").addEventListener("change", async (e) => {
@@ -1836,7 +1843,11 @@ async function paginaVerbale(id) {
   };
   /** Invia all'archivio comune; se non c'è, come Condividi. */
   async function invia() {
-    if (!collegamento(await impostazioni())) return condividi();
+    if (!collegamento(await impostazioni())) {
+      if (await chiedi("Questa app non è collegata all'archivio comune, quindi il verbale non arriva da solo al responsabile. Per collegarla incolla il link d'invito in Impostazioni › Archivio comune. Vuoi intanto mandarlo con WhatsApp o email?", "WhatsApp / email")) await condividi();
+      else di("Verbale non inviato: collega prima l'app in Impostazioni › Archivio comune.", "errore");
+      return;
+    }
     await salva();
     await scrivi((n) => ({ ...n, condiviso: true }), "Inviato al responsabile");
     intesta();
@@ -2204,6 +2215,22 @@ async function paginaImpostazioni(messaggio = "", classe = "") {
     $("#link-colleghi").addEventListener("click", () => mandaLink(`Apri questo link per collegare l'app Verbali COGECO7 e inviarmi i verbali:\n${linkInvito(arch.url, arch.invio, "collega")}\n\nSe l'app è già installata, copia il link e incollalo nell'app in Impostazioni › Archivio comune.`, "Invito app Verbali"));
     $("#link-capo").addEventListener("click", () => mandaLink(linkInvito(arch.url, arch.chiave, "capo"), "Link del responsabile"));
   }
+  $("#prova-archivio").addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    esitoArch("Provo il collegamento…");
+    try {
+      if (arch.ruolo === "capo") {
+        const x = await chiamaArchivio(arch, { azione: "ricevi", dopo: 0 });
+        esitoArch(`Collegamento funzionante. Nell'archivio ci sono ${x.verbali.length} verbali inviati.`);
+        const esito = await sincronizza();
+        if (esito.cambiati) esitoArch(`Collegamento funzionante. Arrivati adesso ${esito.cambiati} verbali: li trovi nell'elenco.`);
+      } else {
+        await chiamaArchivio(arch, { azione: "invia", verbali: [] });
+        const x = await sincronizza();
+        esitoArch(`Collegamento funzionante.${x.inviati ? ` Inviati adesso ${x.inviati} verbali in attesa.` : " Nessun verbale in attesa di invio."}`);
+      }
+    } catch (err) { esitoArch(err.message, true); } finally { e.target.disabled = false; }
+  });
   $("#scollega").addEventListener("click", async () => {
     if (!(await chiedi("Scollegare questo dispositivo dall'archivio comune? I verbali già presenti restano qui.", "Scollega"))) return;
     await imposta({ archivio: null });
@@ -2340,6 +2367,12 @@ async function naviga() {
     } catch { /* si vede nelle Impostazioni */ }
   }
   const meta = location.hash || "#elenco";
+  // Versione nuova dell'app pronta: si applica uscendo dal verbale (le modifiche sono già salvate).
+  if (window.aggiornamentoPronto && !/^#(v-|nuovo)/.test(meta) && attuale && /^#(v-|nuovo)/.test(attuale)) {
+    try { await chiudiPagina(); } catch { /* resta il recupero automatico */ }
+    location.reload();
+    return;
+  }
   if (meta === attuale) return;
   const mio = ++giro;
   try {
@@ -33884,7 +33917,16 @@ SOFTWARE.
 -->
 <script>
 // App installata: si registra perché funzioni anche senza internet.
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  const aggiornabile = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
+  // Arriva una versione nuova: si ricarica subito, se non si sta scrivendo un verbale; altrimenti al ritorno all'elenco.
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!aggiornabile || window.aggiornamentoPronto) return;
+    window.aggiornamentoPronto = true;
+    if (!/^#(v-|nuovo)/.test(location.hash) && !document.querySelector("dialog[open]")) location.reload();
+  });
+}
 </script>
 </body>
 </html>

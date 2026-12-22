@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbali di riunione COGECO7 – offline</title>
+<meta name="description" content="Verbali di riunione COGECO7, versione che funziona senza internet. I dati restano su questo dispositivo.">
+<style>/*STILE*/</style>
+</head>
+<body>
+<header class="barra">
+  <a class="marchio" href="#elenco"><img src="/*LOGO*/" alt="Cogeco 7" height="34"><span>Verbali <small class="offline">offline</small></span></a>
+  <nav><a href="#elenco">Verbali</a><a href="#azioni" id="link-azioni">Azioni</a><a href="#impostazioni">Impostazioni</a><button type="button" class="link utente" id="utente">👤</button></nav>
+</header>
+<main id="pagina"><p class="vuoto">Carico i verbali…</p></main>
+
+<template id="t-elenco">
+  <div class="testa"><h1>Verbali</h1><div class="comandi"><label class="bottone" title="Apri i file ricevuti dai colleghi">Importa ricevuti <input type="file" id="importa-elenco" accept=".json,.txt,application/json,text/plain" multiple></label><a class="bottone primario" href="#nuovo">Nuovo verbale</a></div></div>
+  <p class="tenue" id="stato-archivio" hidden></p>
+  <p class="avviso giallo" id="avviso-scadute" hidden></p>
+  <p class="avviso attenzione" id="avviso-sigla" hidden>Prima di tutto scegli la sigla di questo dispositivo, diversa per ogni PC, tablet o telefono. <a href="#impostazioni">Vai alle Impostazioni</a></p>
+  <p class="avviso attenzione" id="avviso-copia" hidden>I verbali sono solo su questo dispositivo e non ne hai fatto una copia nell'ultima settimana. <a href="#impostazioni">Esporta i verbali</a></p>
+  <div class="filtri">
+    <input type="search" id="cerca" placeholder="Cerca per oggetto, cantiere, persona…" aria-label="Cerca nei verbali">
+    <select id="filtro" aria-label="Centro di costo">
+      <option value="">Tutti i centri di costo</option>
+      <option value="cantiere">Tutti i cantieri</option>
+      <option value="interno">Tutti gli interni</option>
+    </select>
+  </div>
+  <ul class="elenco" id="elenco"></ul>
+  <p class="vuoto" id="vuoto" hidden></p>
+</template>
+
+<template id="t-verbale">
+  <div class="testa"><div>
+    <h1 id="titolo"></h1>
+    <p class="tenue"><span class="stato" id="stato"></span> <span id="info"></span></p>
+  </div></div>
+  <form id="verbale" autocomplete="off" novalidate>
+  <fieldset class="tutto">
+    <section class="scheda">
+      <h2>Centro di costo</h2>
+      <div class="griglia centro">
+        <label>Tipo <select name="centro_tipo">
+          <option value="">Scegli…</option><option value="cantiere">Cantiere</option><option value="interno">Interno</option>
+        </select></label>
+        <label>Codice <input name="centro_codice" maxlength="20" list="centri" placeholder="Es. 2501 o AMM" autocapitalize="characters"></label>
+        <label>Denominazione <textarea class="una" rows="1" name="centro_nome" maxlength="200" placeholder="Nome del cantiere o dell'ufficio"></textarea></label>
+      </div>
+      <p class="tenue" id="centro-fisso" hidden>Tipo e codice fanno parte del codice documento e non si possono più cambiare.</p>
+      <datalist id="centri"></datalist>
+    </section>
+    <section class="scheda">
+      <h2>Riunione</h2>
+      <label>Oggetto <textarea class="una" rows="1" name="titolo" maxlength="200"></textarea></label>
+      <div class="griglia">
+        <label>Data <input type="date" name="data"></label>
+        <label>Inizio <span class="con-pulsante"><input type="time" name="ora_inizio"><button type="button" class="piccolo" data-adesso="ora_inizio" title="Mette l'ora attuale">Adesso</button></span></label>
+        <label>Fine <span class="con-pulsante"><input type="time" name="ora_fine"><button type="button" class="piccolo" data-adesso="ora_fine" title="Mette l'ora attuale">Adesso</button></span></label>
+      </div>
+      <label>Luogo <textarea class="una" rows="1" name="luogo" maxlength="200" placeholder="Sede, sala o videoconferenza"></textarea></label>
+      <div class="griglia due">
+        <label>Presiede <input name="presiede" maxlength="200" list="persone"></label>
+        <label>Verbalizza <input name="verbalizzante" maxlength="200" list="persone"></label>
+      </div>
+    </section>
+    <section class="scheda"><h2>Partecipanti</h2><div data-lista="partecipanti"></div><button type="button" data-aggiungi="partecipanti">Aggiungi partecipante</button></section>
+    <section class="scheda"><h2>Argomenti</h2><div data-lista="argomenti"></div><button type="button" data-aggiungi="argomenti">Aggiungi argomento</button></section>
+    <section class="scheda"><h2>Azioni da svolgere</h2><div data-lista="azioni"></div><button type="button" data-aggiungi="azioni">Aggiungi azione</button></section>
+    <section class="scheda">
+      <h2>Chiusura</h2>
+      <label>Note <textarea name="note" rows="3" maxlength="20000"></textarea></label>
+      <div class="griglia due">
+        <label>Prossima riunione <input type="date" name="prossima_data"></label>
+        <label>Ora <input type="time" name="prossima_ora"></label>
+      </div>
+    </section>
+  </fieldset>
+  <section class="scheda" id="riepilogo">
+    <h2>Riepilogo automatico</h2>
+    <dl class="numeri" id="riepilogo-dati"></dl>
+    <ul class="controlli" id="controlli"></ul>
+  </section>
+  <section class="scheda" id="cronologia" hidden><h2>Chi ha fatto cosa</h2><ul class="cronologia" id="cronologia-elenco"></ul></section>
+  <section class="scheda" id="firme"><h2>Firme</h2><p class="tenue" id="firme-nota"></p><div class="griglia due" id="firme-elenco"></div></section>
+  <datalist id="persone"></datalist>
+  <p id="esito" role="status"></p>
+  <div class="azioni">
+    <button type="button" class="primario" data-azione="invia" title="Manda il verbale al responsabile">Invia</button>
+    <button type="button" data-azione="condividi" title="Manda PDF e file da importare con WhatsApp, posta o altro">WhatsApp / email</button>
+    <button type="button" data-azione="pdf">Crea PDF</button>
+    <button type="button" data-azione="docx">Crea Word</button>
+    <button type="button" data-azione="correggi">Correggi testo</button>
+    <button type="button" data-azione="seguito" title="Nuovo verbale con stesso centro, partecipanti e azioni ancora aperte">Prepara prossima riunione</button>
+    <button type="button" data-azione="calendario" title="File da aprire con Outlook o Google Calendar">Aggiungi al calendario</button>
+    <button type="button" data-azione="definitivo">Rendi definitivo</button>
+    <button type="button" data-azione="riapri">Riapri per modifiche</button>
+    <button type="button" class="pericolo" data-azione="elimina">Elimina bozza</button>
+  </div>
+  </form>
+</template>
+
+<template id="t-partecipanti">
+  <div class="riga partecipante">
+    <label>Nome <input data-c="nome" maxlength="200" list="persone"></label>
+    <label>Ruolo / azienda <textarea class="una" rows="1" data-c="ruolo" maxlength="200"></textarea></label>
+    <label>Email <input type="email" data-c="email" maxlength="200" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Per l'email"></label>
+    <label>Presenza <select data-c="presenza">
+      <option value="presente">Presente</option><option value="remoto">Da remoto</option><option value="assente">Assente</option>
+    </select></label>
+    <button type="button" class="togli" aria-label="Togli partecipante">Togli</button>
+  </div>
+</template>
+<template id="t-argomenti">
+  <div class="riga argomento">
+    <label>Argomento <textarea class="una" rows="1" data-c="titolo" maxlength="200"></textarea></label>
+    <label>Discussione <textarea data-c="discussione" rows="4" maxlength="20000"></textarea></label>
+    <label>Decisione <textarea data-c="decisione" rows="2" maxlength="20000"></textarea></label>
+    <button type="button" class="togli" aria-label="Togli argomento">Togli</button>
+  </div>
+</template>
+<template id="t-azioni">
+  <div class="riga azione">
+    <input type="hidden" data-c="id">
+    <label>Attività <textarea class="una" rows="1" data-c="attivita" maxlength="1000"></textarea></label>
+    <label>Responsabile <input data-c="responsabile" maxlength="200" list="persone"></label>
+    <label>Scadenza <input type="date" data-c="scadenza"></label>
+    <label>Stato <select data-c="stato"><option value="aperta">Aperta</option><option value="fatta">Fatta</option></select></label>
+    <button type="button" class="togli" aria-label="Togli azione">Togli</button>
+  </div>
+</template>
+
+<template id="t-scadenzario">
+  <div class="testa"><h1>Azioni da svolgere</h1><button type="button" id="esporta-azioni">Esporta per Excel</button></div>
+  <p class="tenue">Tutte le azioni dei verbali, una sola volta anche se riprese in più riunioni: vale lo stato scritto nel verbale più recente. Per cambiare lo stato, aprilo nel verbale.</p>
+  <div class="filtri">
+    <input type="search" id="cerca-azioni" placeholder="Cerca attività, responsabile, cantiere…" aria-label="Cerca nelle azioni">
+    <select id="filtro-stato" aria-label="Stato">
+      <option value="aperte">Da fare</option><option value="scadute">Scadute</option><option value="settimana">In scadenza entro 7 giorni</option>
+      <option value="fatte">Fatte</option><option value="tutte">Tutte</option>
+    </select>
+    <select id="filtro-resp" aria-label="Responsabile"><option value="">Tutti i responsabili</option></select>
+  </div>
+  <p class="tenue" id="conta-azioni"></p>
+  <div class="scorri"><table class="tabella-azioni">
+    <thead><tr><th>Scadenza</th><th>Responsabile</th><th>Attività</th><th>Stato</th><th>Verbale</th></tr></thead>
+    <tbody id="righe-azioni"></tbody>
+  </table></div>
+  <p class="vuoto" id="vuoto-azioni" hidden>Nessuna azione corrisponde ai filtri.</p>
+</template>
+
+<template id="t-impostazioni">
+  <h1>Impostazioni</h1>
+  <form class="scheda" id="impostazioni">
+    <h2>Dati dei verbali</h2>
+    <label>Chi usa l'app (resta scritto nella cronologia dei verbali e si propone come verbalizzante) <input name="nome" maxlength="200" required></label>
+    <label>Sigla nei numeri <input name="sigla" maxlength="3" pattern="[A-Za-z]{1,3}" required autocapitalize="characters" title="Da 1 a 3 lettere"></label>
+    <p class="tenue">Entra nel numero del verbale, per esempio 2026-<strong>T</strong>001. <strong>Usa una sigla diversa su ogni dispositivo</strong> (per esempio P per il PC, T per il tablet, F per il telefono) e diversa da quella dell'app online (C): così due dispositivi non danno mai lo stesso numero a verbali diversi.</p>
+    <label>Email a cui inviare i verbali (facoltativa) <input name="invio_email" type="email" maxlength="200" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Usata dal tasto Invia sul PC"></label>
+    <label>Azienda <input name="azienda" maxlength="200"></label>
+    <label>Dati a piè di pagina <textarea name="recapiti" rows="7" maxlength="1000"></textarea></label>
+    <button class="primario">Salva</button>
+    <p class="avviso-testo" id="esito-imp" role="status"></p>
+  </form>
+  <section class="scheda" id="archivio">
+    <h2>Archivio comune</h2>
+    <div id="archivio-scollegato">
+      <p>Con l'archivio comune il tasto <strong>Invia</strong> manda il verbale al responsabile, che lo vede comparire nella sua app. Senza internet il verbale parte appena torna la rete.</p>
+      <label>Sei un collega? Incolla il link d'invito che hai ricevuto <input id="invito" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…#collega=…"></label>
+      <div class="comandi"><button type="button" class="primario" id="invito-collega">Collega</button></div>
+      <details>
+        <summary>Sei il responsabile? Collega il tuo script Google</summary>
+        <label>Indirizzo dello script (finisce con /exec) <input id="url-script" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <div class="comandi"><button type="button" id="collega-capo">Collega come responsabile</button></div>
+      </details>
+    </div>
+    <div id="archivio-collegato" hidden>
+      <p id="archivio-ruolo"></p>
+      <div class="comandi" id="archivio-capo" hidden>
+        <button type="button" class="primario" id="link-colleghi">Manda il link ai colleghi</button>
+        <button type="button" id="link-capo" title="Per collegare un altro tuo dispositivo come responsabile">Link per un mio altro dispositivo</button>
+      </div>
+      <div class="comandi"><button type="button" id="prova-archivio">Prova collegamento</button><button type="button" id="scollega">Scollega</button></div>
+    </div>
+    <p class="tenue" id="esito-archivio" role="status"></p>
+  </section>
+  <section class="scheda">
+    <h2>Spostare i verbali e fare copie</h2>
+    <p>I verbali sono salvati <strong>solo in questo browser, su questo dispositivo</strong>. Non servono internet né account. Se cancelli i dati del browser o cambi browser, non li ritrovi: esportali spesso.</p>
+    <ol class="tenue passi">
+      <li><strong>Esporta i verbali</strong>: crea un file con tutti i verbali di questo dispositivo.</li>
+      <li>Porta il file sull'altro dispositivo: chiavetta USB, cavo, Bluetooth, email o WhatsApp.</li>
+      <li>Lì apri l'app, vai in Impostazioni e premi <strong>Importa verbali</strong>.</li>
+    </ol>
+    <p class="tenue">L'importazione aggiunge i verbali che mancano e aggiorna quelli modificati dopo; non cancella nulla. Funziona anche con le copie fatte dall'app online. Per non perdere modifiche, lavora su un verbale da un dispositivo per volta.</p>
+    <p class="tenue" id="ultima-copia"></p>
+    <div class="comandi">
+      <button type="button" class="primario" id="copia">Esporta i verbali</button>
+      <label class="bottone">Importa verbali <input type="file" id="ripristina" accept=".json,.txt,application/json,text/plain" multiple></label>
+    </div>
+  </section>
+  <p class="tenue" id="versione"></p>
+</template>
+
+<dialog id="pronto" aria-labelledby="pronto-titolo">
+  <h2 id="pronto-titolo">File pronto</h2>
+  <p id="pronto-nome"></p>
+  <div class="pila">
+    <button type="button" class="primario" id="scarica">Salva il file</button>
+    <button type="button" id="condividi" hidden>Condividi…</button>
+    <button type="button" id="email">Prepara email</button>
+    <button type="button" id="copia-email">Copia testo email</button>
+    <button type="button" id="chiudi">Chiudi</button>
+  </div>
+  <p class="tenue" id="pronto-nota" role="status"></p>
+</dialog>
+<dialog id="firma" aria-labelledby="firma-titolo">
+  <h2 id="firma-titolo"></h2>
+  <canvas id="firma-foglio" aria-label="Spazio per firmare"></canvas>
+  <p class="tenue" id="firma-nota" role="status"></p>
+  <div class="comandi">
+    <button type="button" class="primario" id="firma-conferma">Conferma</button>
+    <button type="button" id="firma-cancella">Cancella e rifai</button>
+    <button type="button" id="firma-chiudi">Annulla</button>
+  </div>
+</dialog>
+<dialog id="accesso" aria-labelledby="accesso-titolo">
+  <form id="accesso-form">
+    <h2 id="accesso-titolo">Chi sta usando l'app?</h2>
+    <p class="tenue">Il tuo nome resta scritto nei verbali che crei, modifichi, rendi definitivi o firmi, così si sa chi ha fatto cosa.</p>
+    <label>Nome e cognome <input id="accesso-nome" maxlength="200" list="accesso-nomi" autocomplete="name" required></label>
+    <datalist id="accesso-nomi"></datalist>
+    <p class="avviso-testo" id="accesso-nota" role="status"></p>
+    <div class="comandi"><button class="primario">Entra</button><button type="button" id="accesso-annulla">Annulla</button></div>
+  </form>
+</dialog>
+<dialog id="domanda" aria-labelledby="domanda-testo">
+  <form method="dialog">
+    <p id="domanda-testo"></p>
+    <div class="comandi"><button value="si" class="primario" id="domanda-si"></button><button value="no">Annulla</button></div>
+  </form>
+</dialog>
+
+<!--SCRIPT-->
+</body>
+</html>

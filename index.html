@@ -208,7 +208,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
 <main id="pagina"><p class="vuoto">Carico i verbali…</p></main>
 
 <template id="t-elenco">
-  <div class="testa"><h1>Verbali</h1><a class="bottone primario" href="#nuovo">Nuovo verbale</a></div>
+  <div class="testa"><h1>Verbali</h1><div class="comandi"><label class="bottone" title="Apri i file ricevuti dai colleghi">Importa ricevuti <input type="file" id="importa-elenco" accept=".json,.txt,application/json,text/plain" multiple></label><a class="bottone primario" href="#nuovo">Nuovo verbale</a></div></div>
   <p class="avviso giallo" id="avviso-scadute" hidden></p>
   <p class="avviso attenzione" id="avviso-sigla" hidden>Prima di tutto scegli la sigla di questo dispositivo, diversa per ogni PC, tablet o telefono. <a href="#impostazioni">Vai alle Impostazioni</a></p>
   <p class="avviso attenzione" id="avviso-copia" hidden>I verbali sono solo su questo dispositivo e non ne hai fatto una copia nell'ultima settimana. <a href="#impostazioni">Esporta i verbali</a></p>
@@ -279,7 +279,8 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
   <datalist id="persone"></datalist>
   <p id="esito" role="status"></p>
   <div class="azioni">
-    <button type="button" class="primario" data-azione="pdf">Crea PDF</button>
+    <button type="button" class="primario" data-azione="invia" title="Manda PDF e file da importare con WhatsApp, posta o altro">Invia</button>
+    <button type="button" data-azione="pdf">Crea PDF</button>
     <button type="button" data-azione="docx">Crea Word</button>
     <button type="button" data-azione="correggi">Correggi testo</button>
     <button type="button" data-azione="seguito" title="Nuovo verbale con stesso centro, partecipanti e azioni ancora aperte">Prepara prossima riunione</button>
@@ -347,6 +348,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
     <label>Chi usa l'app (resta scritto nella cronologia dei verbali e si propone come verbalizzante) <input name="nome" maxlength="200" required></label>
     <label>Sigla nei numeri <input name="sigla" maxlength="3" pattern="[A-Za-z]{1,3}" required autocapitalize="characters" title="Da 1 a 3 lettere"></label>
     <p class="tenue">Entra nel numero del verbale, per esempio 2026-<strong>T</strong>001. <strong>Usa una sigla diversa su ogni dispositivo</strong> (per esempio P per il PC, T per il tablet, F per il telefono) e diversa da quella dell'app online (C): così due dispositivi non danno mai lo stesso numero a verbali diversi.</p>
+    <label>Email a cui inviare i verbali (facoltativa) <input name="invio_email" type="email" maxlength="200" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Usata dal tasto Invia sul PC"></label>
     <label>Azienda <input name="azienda" maxlength="200"></label>
     <label>Dati a piè di pagina <textarea name="recapiti" rows="7" maxlength="1000"></textarea></label>
     <button class="primario">Salva</button>
@@ -364,7 +366,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
     <p class="tenue" id="ultima-copia"></p>
     <div class="comandi">
       <button type="button" class="primario" id="copia">Esporta i verbali</button>
-      <label class="bottone">Importa verbali <input type="file" id="ripristina" accept=".json,application/json"></label>
+      <label class="bottone">Importa verbali <input type="file" id="ripristina" accept=".json,.txt,application/json,text/plain" multiple></label>
     </div>
   </section>
   <p class="tenue" id="versione"></p>
@@ -413,7 +415,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
 <script>
 "use strict";
 // Dati e testi usati sia dalle pagine sia dai documenti.
-const VERSIONE = "1.1 offline (funzioni della 2.3, nome all'accesso e cronologia)";
+const VERSIONE = "1.2 offline (nome all'accesso, cronologia, tasto Invia)";
 /** Identificativo casuale; funziona anche dove crypto.randomUUID non c'è (pagina aperta da file su browser vecchi). */
 function uuid() {
   if (window.crypto?.randomUUID) return crypto.randomUUID();
@@ -1427,6 +1429,13 @@ async function paginaElenco() {
   const verbali = elenco.sort(piuRecente);
   mostra("t-elenco");
   const cerca = $("#cerca"), filtro = $("#filtro");
+  $("#importa-elenco").addEventListener("change", async (e) => {
+    if (!e.target.files.length) return;
+    let testo, classe = "";
+    try { testo = await importaFile([...e.target.files]); } catch (err) { testo = err.message; classe = "errore"; }
+    await disegnaPagina();
+    $("h1", pagina).closest(".testa").after(elemento("p", testo, "avviso " + classe));
+  });
   for (const [k, v] of centriUsati(verbali)) filtro.append(new Option(nomeCentro(v), k));
   // I dati stanno solo qui: se ci sono modifiche e l'ultima esportazione ha più di una settimana, lo ricorda.
   const vecchia = !imp.copia || imp.copia < new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 16);
@@ -1693,6 +1702,7 @@ async function paginaVerbale(id) {
       if (!(await correzione?.correggiTutto())) di("Nessun errore trovato", "ok");
     },
     pdf: () => creaFile("pdf"),
+    invia: () => invia(),
     /** Nuovo verbale con stesso centro, persone e azioni aperte; data e ora dalla "prossima riunione". */
     async seguito() {
       await salva();
@@ -1777,6 +1787,24 @@ async function paginaVerbale(id) {
       vai("#elenco");
     },
   };
+  /** Invia: PDF da leggere + file del verbale da importare, con WhatsApp, email o altro. */
+  async function invia() {
+    await salva();
+    di("Preparo l'invio…");
+    const { creaDocumento } = await caricaModulo();
+    const imp2 = await impostazioni(), pdf = await creaDocumento("pdf", r, imp2);
+    const titolo = (r.verbale.titolo || "senza oggetto").replace(/[<>:"/\\|?*\n\t]/g, " ").slice(0, 60).trim();
+    const prefisso = r.numero ? `${codiceDocumento(r)} rev${r.revisione}` : `Verbale ${r.verbale.data}`;
+    const file = [new File([pdf], `${prefisso} ${titolo}.pdf`, { type: "application/pdf" }), fileDati([r], `${prefisso} ${titolo} - da importare`)];
+    const testo = `${testoInvio(r)}\n\nIl file "da importare" si apre nell'app Verbali: Impostazioni › Importa verbali.`;
+    di("");
+    const fatto = await mandaFile(file, `Verbale ${codiceDocumento(r) || r.verbale.titolo || ""}`.trim(), testo, imp2.invio_email);
+    if (fatto) {
+      await scrivi((n) => n, `Inviato (${fatto})`);
+      intesta();
+      di(fatto === "condiviso" ? "Verbale inviato." : "File scaricati e posta aperta: allega i due file e invia.", "ok");
+    }
+  }
   async function creaFile(formato) {
     if (!bloccato) await correzione?.correggiTutto();
     await salva();
@@ -1915,6 +1943,44 @@ async function copiaTesto(testo) {
   t.remove();
   return fatto;
 }
+/** File dei verbali da importare: testo semplice, così WhatsApp e la posta del telefono lo accettano. */
+function fileDati(verbali, nome) {
+  const dati = { tipo: "verbali-cogeco7", creata: adesso(), da: utente, verbali };
+  return new File([JSON.stringify(dati)], `${nome.replace(/[<>:"/\\|?*\n\t]/g, " ").trim()}.verbali.txt`, { type: "text/plain" });
+}
+const testoInvio = (r) => {
+  const v = r.verbale;
+  return `${codiceDocumento(r) || "Bozza di verbale"}${v.titolo ? " – " + v.titolo : ""}${v.data ? " del " + dataBreve(v.data) : ""}${utente ? ". Inviato da " + utente : ""}.`;
+};
+/** Manda dei file: sul telefono con Condividi (WhatsApp, posta…); sul PC li scarica e apre la posta. Restituisce come è andata, o "" se annullato. */
+async function mandaFile(file, oggetto, testo, email = "") {
+  let puo = false;
+  try { puo = Boolean(navigator.canShare?.({ files: file })); } catch { /* no */ }
+  if (puo) {
+    try { await navigator.share({ files: file, title: oggetto, text: testo }); return "condiviso"; } catch (e) {
+      if (e?.name === "AbortError") return "";
+      // alcune app non accettano più file insieme: si prova uno alla volta
+      try { for (const f of file) await navigator.share({ files: [f], title: oggetto, text: testo }); return "condiviso"; } catch { /* sotto */ }
+    }
+  }
+  file.forEach((f, i) => setTimeout(() => scarica(f), i * 400));
+  const link = elemento("a");
+  link.href = `mailto:${emailValida(email) ? encodeURIComponent(email) : ""}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(testo + "\n\nAllegati: " + file.map((f) => f.name).join(", "))}`;
+  setTimeout(() => link.click(), file.length * 400 + 200);
+  return "posta";
+}
+/** Importa uno o più file ricevuti; restituisce il messaggio da mostrare. */
+async function importaFile(lista) {
+  let nuovi = 0, aggiornati = 0;
+  for (const f of lista) {
+    let dati;
+    try { dati = JSON.parse(await f.text()); } catch { throw new Error(`"${f.name}" non è un file di verbali da importare.`); }
+    const x = await ripristina(dati);
+    nuovi += x.nuovi;
+    aggiornati += x.aggiornati;
+  }
+  return `Importazione fatta: ${nuovi} verbali aggiunti, ${aggiornati} aggiornati. I verbali già presenti e più recenti non sono stati toccati.`;
+}
 /** Mostra il file creato. dopo: eseguito quando il file è stato salvato o condiviso. */
 function filePronto(file, r = null, dopo = async () => {}) {
   const d = $("#pronto"), nota = $("#pronto-nota"), pdf = file.type === "application/pdf";
@@ -2021,10 +2087,11 @@ async function paginaImpostazioni(messaggio = "", classe = "") {
   mostra("t-impostazioni");
   if (messaggio) $("h1", pagina).after(elemento("p", messaggio, "avviso " + classe));
   const form = $("#impostazioni");
-  for (const k of ["nome", "sigla", "azienda", "recapiti"]) form.elements[k].value = imp[k];
+  for (const k of ["nome", "sigla", "azienda", "recapiti", "invio_email"]) form.elements[k].value = imp[k] ?? "";
+  if (!form.elements.nome.value) form.elements.nome.value = utente;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const b = $("button", form), nuove = Object.fromEntries(["nome", "sigla", "azienda", "recapiti"].map((k) => [k, pulisci(form.elements[k].value, 1000)]));
+    const b = $("button", form), nuove = Object.fromEntries(["nome", "sigla", "azienda", "recapiti", "invio_email"].map((k) => [k, pulisci(form.elements[k].value, 1000)]));
     nuove.sigla = nuove.sigla.toUpperCase();
     b.disabled = true;
     try { await imposta(nuove); } catch (err) { b.disabled = false; $("#esito-imp").textContent = err.message; return; }
@@ -2034,17 +2101,15 @@ async function paginaImpostazioni(messaggio = "", classe = "") {
   });
   $("#ultima-copia").textContent = `Verbali su questo dispositivo: ${quanti}. ` + (imp.copia ? `Ultima esportazione: ${quando(imp.copia)}.` : "Nessuna esportazione ancora fatta.");
   $("#copia").addEventListener("click", async () => {
-    const dati = { tipo: "verbali-cogeco7", creata: adesso(), origine: "offline-" + ((await impostazioni()).sigla || "senza-sigla"), verbali: await tutti() };
-    filePronto(new File([JSON.stringify(dati, null, 1)], `Verbali ${(await impostazioni()).sigla || ""} ${adesso().slice(0, 16).replace("T", " ").replace(":", ".")}.json`.replace("  ", " "), { type: "application/json" }), null, () => imposta({ copia: adesso() }));
+    const sigla = (await impostazioni()).sigla || "";
+    filePronto(fileDati(await tutti(), `Verbali ${sigla} ${adesso().slice(0, 16).replace("T", " ").replace(":", ".")}`.replace("  ", " ")), null, () => imposta({ copia: adesso() }));
   });
   $("#ripristina").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    if (!e.target.files.length) return;
     try {
-      const { nuovi, aggiornati } = await ripristina(JSON.parse(await file.text()));
-      await paginaImpostazioni(`Importazione fatta: ${nuovi} verbali aggiunti, ${aggiornati} aggiornati. I verbali già presenti e più recenti non sono stati toccati.`);
+      await paginaImpostazioni(await importaFile([...e.target.files]));
     } catch (err) {
-      await paginaImpostazioni(err instanceof SyntaxError ? "Questo file non è un'esportazione dei verbali." : err.message, "errore");
+      await paginaImpostazioni(err.message, "errore");
     }
     scrollTo(0, 0);
   });

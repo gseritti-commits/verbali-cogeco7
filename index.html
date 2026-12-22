@@ -444,7 +444,7 @@ ul.cronologia li { padding: 5px 0; border-bottom: 1px solid #e6ecef; font-size: 
 <script>
 "use strict";
 // Dati e testi usati sia dalle pagine sia dai documenti.
-const VERSIONE = "1.4 (archivio comune: Invia al responsabile)";
+const VERSIONE = "1.5 (pagina per i colleghi: compila e invia)";
 /** Identificativo casuale; funziona anche dove crypto.randomUUID non c'è (pagina aperta da file su browser vecchi). */
 function uuid() {
   if (window.crypto?.randomUUID) return crypto.randomUUID();
@@ -1492,7 +1492,7 @@ async function paginaElenco() {
   // I dati stanno solo qui: se ci sono modifiche e l'ultima esportazione ha più di una settimana, lo ricorda.
   const vecchia = !imp.copia || imp.copia < new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 16);
   $("#avviso-copia").hidden = !(vecchia && verbali.some((r) => r.modificato > imp.copia));
-  $("#avviso-sigla").hidden = /^[A-Z]{1,3}$/.test(imp.sigla);
+  $("#avviso-sigla").hidden = /^[A-Z]{1,3}$/.test(imp.sigla) || imp.archivio?.ruolo === "collega";
   const scadute = tutteLeAzioni(verbali).filter((a) => scaduta(a)).length;
   if (scadute) {
     const avviso = $("#avviso-scadute"), link = elemento("a", "Vedi le azioni");
@@ -2314,6 +2314,13 @@ async function collegaConInvito(arch) {
     return false;
   }
   const capo = arch.ruolo === "capo";
+  // Il link dei colleghi collega da solo: il collega apre la pagina, compila e preme Invia.
+  if (!capo && !ora) {
+    await imposta({ archivio: arch, ricevuto_fino: 0 });
+    sincronizzaSilenzioso();
+    return true;
+  }
+  if (!capo && ora?.url === arch.url && ora.chiave === arch.chiave) return false;
   const domanda = capo ? "Collegare questo dispositivo all'archivio comune come responsabile? Qui compariranno i verbali inviati dai colleghi."
     : "Collegare quest'app all'archivio comune? Con il tasto Invia i tuoi verbali arriveranno al responsabile.";
   if (!(await chiedi(domanda, "Collega"))) return false;

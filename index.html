@@ -1464,6 +1464,7 @@ async function paginaElenco() {
     if (imp.ultima_sincronia) righe.push(`Ultimo controllo: ${quando(imp.ultima_sincronia)}.`);
     if (attesa) righe.push(`${attesa === 1 ? "Un verbale" : attesa + " verbali"} in attesa di invio.`);
     if (erroreArchivio) righe.push(erroreArchivio);
+    if (saltatiArchivio) righe.push(saltatiArchivio);
     const b = elemento("button", "Aggiorna", "piccolo");
     b.type = "button";
     b.addEventListener("click", async () => {
@@ -2239,7 +2240,7 @@ async function paginaImpostazioni(messaggio = "", classe = "") {
   $("#versione").textContent = `Versione ${VERSIONE}`;
 }
 
-async function ripristina(dati) {
+async function ripristina(dati, salta = false) {
   if (dati?.tipo !== "verbali-cogeco7" || !Array.isArray(dati.verbali)) throw new Error("Questo file non è un'esportazione dei verbali.");
   const intero = (x) => (Number.isInteger(x) && x >= 0 ? x : 0);
   const momento = (x) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x) ? x : adesso());
@@ -2256,11 +2257,12 @@ async function ripristina(dati) {
     };
   });
   let nuovi = 0, aggiornati = 0;
-  const presenti = await tutti(), daMettere = [];
+  const presenti = await tutti(), daMettere = [], saltati = [];
   const codici = new Map(presenti.filter((x) => x.numero).map((x) => [codiceDocumento(x), x.id]));
   for (const r of lista) {
     const ora = presenti.find((x) => x.id === r.id), codice = codiceDocumento(r);
     if (codice && codici.has(codice) && codici.get(codice) !== r.id) {
+      if (salta) { saltati.push(codice); continue; }
       throw new Error(`Due verbali diversi hanno lo stesso codice ${codice}: non è stato importato nulla. Controlla che ogni dispositivo abbia una sigla diversa nelle Impostazioni.`);
     }
     if (codice) codici.set(codice, r.id);
@@ -2270,7 +2272,7 @@ async function ripristina(dati) {
     try { await mettiVerbale(r); } catch (e) { throw new Error(`${e.message} Importati ${nuovi + aggiornati} verbali su ${daMettere.length}: ripeti l'importazione per completarla.`); }
     if (ora) aggiornati++; else nuovi++;
   }
-  return { nuovi, aggiornati };
+  return { nuovi, aggiornati, saltati };
 }
 
 // ---------------------------------------------------------------- archivio comune (Google Drive del responsabile)
@@ -2284,8 +2286,13 @@ async function chiamaArchivio(arch, dati) {
   let risposta, x;
   try {
     risposta = await fetch(arch.url, { method: "POST", body: JSON.stringify({ ...dati, chiave: arch.chiave ?? "" }), redirect: "follow" });
-  } catch { throw new Error("Archivio comune non raggiungibile: serve internet."); }
-  try { x = await risposta.json(); } catch { throw new Error("L'archivio comune non risponde come dovrebbe: controlla l'indirizzo dello script."); }
+  } catch {
+    throw new Error(navigator.onLine === false ? "Archivio comune non raggiungibile: serve internet."
+      : "Lo script Google non risponde. Controlla che sia pubblicato come Applicazione web con «Esegui come: Me» e «Chi ha accesso: Chiunque», e che l'indirizzo finisca con /exec.");
+  }
+  try { x = await risposta.json(); } catch {
+    throw new Error("Google ha risposto con una pagina invece che con i dati: lo script non è pubblicato per «Chiunque», oppure l'indirizzo non è quello che finisce con /exec.");
+  }
   if (!x?.ok) throw new Error(x?.errore || "Errore dell'archivio comune.");
   return x;
 }
@@ -2300,6 +2307,12 @@ function leggiInvito(testo) {
   return null;
 }
 async function collegaConInvito(arch) {
+  const ora = collegamento(await impostazioni());
+  // Il responsabile che apre per prova il link dei colleghi non perde il suo ruolo.
+  if (ora?.ruolo === "capo" && arch.ruolo === "collega" && ora.url === arch.url) {
+    await chiedi("Questo dispositivo è già collegato come responsabile: il link dei colleghi serve ai loro telefoni. Non cambio nulla.", "Va bene");
+    return false;
+  }
   const capo = arch.ruolo === "capo";
   const domanda = capo ? "Collegare questo dispositivo all'archivio comune come responsabile? Qui compariranno i verbali inviati dai colleghi."
     : "Collegare quest'app all'archivio comune? Con il tasto Invia i tuoi verbali arriveranno al responsabile.";
@@ -2309,7 +2322,7 @@ async function collegaConInvito(arch) {
   return true;
 }
 
-let sincronizzando = null, erroreArchivio = "";
+let sincronizzando = null, erroreArchivio = "", saltatiArchivio = "";
 /** Manda i verbali inviati e modificati; sul dispositivo del responsabile riceve quelli dei colleghi. */
 function sincronizza() {
   sincronizzando ??= (async () => {
@@ -2327,8 +2340,9 @@ function sincronizza() {
       const x = await chiamaArchivio(arch, { azione: "ricevi", dopo: Math.max(0, (imp.ricevuto_fino ?? 0) - 120000) });
       const arrivati = (Array.isArray(x.verbali) ? x.verbali : []).map((r) => ({ ...r, condiviso: true }));
       if (arrivati.length) {
-        const esito = await ripristina({ tipo: "verbali-cogeco7", verbali: arrivati });
+        const esito = await ripristina({ tipo: "verbali-cogeco7", verbali: arrivati }, true);
         cambiati = esito.nuovi + esito.aggiornati;
+        if (esito.saltati.length) saltatiArchivio = `Non ricevuti ${esito.saltati.join(", ")}: hanno lo stesso codice di un altro verbale. Ogni dispositivo deve avere una sigla diversa.`;
         for (const r of arrivati) if ((inviati[r.id] ?? -1) < r.versione) inviati[r.id] = r.versione;  // arrivano dall'archivio: non si rimandano
       }
       await imposta({ inviati, ricevuto_fino: Number(x.ora) || Date.now() });

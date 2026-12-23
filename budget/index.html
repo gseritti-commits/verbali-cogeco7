@@ -2,455 +2,246 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<title>Costi previsionali</title>
+<meta name="claude:search" content="Costi previsti mese per mese e consolidati ogni trimestre per un'impresa edile. Si scrive l'importo previsto di ogni voce per ciascun mese; a fine trimestre si inserisce il costo reale e si vede la differenza e il totale dell'anno aggiornato. Pagina bianca con riquadri dei quattro trimestri. Budget dei costi, forecast, consuntivo trimestrale.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Budget impresa edile</title>
-<meta name="description" content="Budget annuale di un'impresa edile: commesse, spese generali, conto economico, cassa e scostamenti. I dati restano su questo dispositivo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text&display=swap">
 <style>
-:root { color-scheme: light; --inchiostro: #1c2a30; --tenue: #5a6a72; --linea: #cfd8dc; --fondo: #f3f6f7; --carta: #fff; --tinta: #1257a5; --tinta-scura: #0d4280; --rosso: #a32f2a; --verde: #23643f; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--inchiostro); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
-main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 8px; }
-h2 { font-size: 1.1rem; margin: 0 0 12px; color: var(--tinta); }
-a { color: var(--tinta); }
-.tenue { color: var(--tenue); margin: 0 0 16px; font-size: .9rem; max-width: 80ch; }
-.barra { background: var(--carta); border-bottom: 3px solid #0fb5b9; padding: 12px 16px 0; }
-.barra > div { max-width: 1248px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
-.barra strong { font-size: 1.1rem; }
-.barra select { width: auto; max-width: 60vw; margin: 0; }
-nav { max-width: 1248px; margin: 8px auto 0; display: flex; gap: 4px; overflow-x: auto; }
-nav a { padding: 8px 12px; text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; }
-nav a[aria-current] { border-color: var(--tinta); font-weight: 600; }
-button, .bottone { font: inherit; display: inline-block; padding: 8px 14px; border: 1px solid var(--linea); border-radius: 6px; background: var(--carta); color: var(--tinta); cursor: pointer; text-decoration: none; }
-button:hover, .bottone:hover { background: #e6eef1; }
-.primario { background: var(--tinta); border-color: var(--tinta); color: #fff; }
-.primario:hover { background: var(--tinta-scura); }
-.pericolo { color: var(--rosso); }
-:focus-visible { outline: 3px solid #e0a030; outline-offset: 2px; }
-.testa { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: start; }
-.comandi { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.scheda { background: var(--carta); border: 1px solid var(--linea); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-fieldset:disabled button { display: none; }
-label { display: block; font-size: .875rem; color: var(--tenue); min-width: 0; }
-input, select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: 1rem/1.4 "Segoe UI", system-ui, sans-serif; color: var(--inchiostro); background: #fff; border: 1px solid #94a3ab; border-radius: 6px; }
-:disabled { color: var(--inchiostro); background: #f3f6f7; opacity: 1; }
-label input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
-label.bottone { font-size: 1rem; color: var(--tinta); }
-label.bottone:focus-within { outline: 3px solid #e0a030; }
-.griglia { display: grid; gap: 12px 16px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
-.scorri { overflow-x: auto; background: var(--carta); border: 1px solid var(--linea); border-radius: 8px; margin-bottom: 16px; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea); }
-tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
-thead th { font-size: .85rem; color: var(--tenue); font-weight: 600; }
-tbody th { font-weight: 400; }
-.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-input.n { min-width: 105px; }
-td input, td select { margin: 0; }
-td .largo { min-width: 210px; } td .medio { min-width: 150px; } td .corto { min-width: 80px; }
-.mesi { font-size: .85rem; } .mesi td, .mesi th { padding: 6px 7px; }
-.mesi tbody th, .mesi thead th:first-child { position: sticky; left: 0; background: var(--carta); min-width: 170px; }
-.tot td, .tot th { font-weight: 700; background: #eaf1f6 !important; }
-.neg { color: var(--rosso); } .pos { color: var(--verde); }
-.kpi { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 16px; }
-.kpi > div { background: var(--carta); border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; }
-.kpi span, .kpi small { display: block; color: var(--tenue); font-size: .875rem; }
-.kpi b { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
-.avviso { padding: 10px 14px; border-radius: 6px; background: #fdf3da; color: #6b4700; margin: 0 0 12px; }
-.avviso:empty { display: none; }
-.avviso.errore { background: #f9e5e3; color: var(--rosso); }
-.vuoto { padding: 24px; color: var(--tenue); text-align: center; }
-.stampa { display: none; }
-@media print {
-  @page { size: A4 landscape; margin: 12mm; }
-  body { background: #fff; font-size: 11px; } main { padding: 0; max-width: none; }
-  .barra, button, .bottone, .noprint { display: none !important; }
-  .stampa { display: block; } .scorri { overflow: visible; border: 0; } .mesi { font-size: 8.5px; } .mesi td, .mesi th { padding: 3px; }
-  .mesi tbody th, .mesi thead th:first-child { position: static; min-width: 0; }
-  input, select { border: 0; padding: 0; background: none; appearance: none; font-size: 10px; min-width: 0 !important; }
-}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#eef2f2);--soft:light-dark(#555c63,#a5b1b3);--rule:light-dark(#d3d7d9,#334044);--teal:light-dark(#0b5d63,#1b7a80);--link:light-dark(#0b5d63,#7fd0d3);--wash:light-dark(#e8f1f1,#15262a);--red:light-dark(#b3261e,#ff9a8f);--field:light-dark(#fff,#121c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:20px 16px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding-bottom:0}
+h1{font:400 clamp(30px,5vw,44px)/1.05 "Libre Caslon Text",Georgia,serif;margin:0}
+h2{font:400 26px/1.15 "Libre Caslon Text",Georgia,serif;margin:0}
+p{margin:0;max-width:68ch}.soft{color:var(--soft);font-size:15px}
+button{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--rule);border-radius:4px;background:var(--field);color:var(--link);cursor:pointer}
+button:hover{border-color:var(--link)}
+.go{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.year{display:flex;align-items:center;gap:8px}.year b{font-size:20px;font-variant-numeric:tabular-nums}
+.sum{display:flex;flex-wrap:wrap;gap:12px 40px;margin-bottom:20px}
+.sum div>span{display:block;color:var(--soft);font-size:15px}.sum b{font:400 28px/1.2 "Libre Caslon Text",Georgia,serif;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.7fr);gap:8px;margin-bottom:28px}
+.tabs button{text-align:left;padding:14px;color:var(--ink);background:var(--wash);border:2px solid transparent;display:block;line-height:1.35}
+.tabs button[aria-pressed=true]{background:var(--teal);color:#fff}
+.tabs b,.tabs span{display:block}.tabs span{font-size:14px}.tabs .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:8px}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.row{display:grid;grid-template-columns:minmax(150px,1.7fr) repeat(3,minmax(84px,1fr)) minmax(80px,.9fr) minmax(100px,1.1fr) minmax(80px,.9fr) 150px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.row.h{color:var(--soft);font-size:14px;border-bottom:2px solid var(--ink)}.row.t{font-weight:600;border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row i{display:none;font-style:normal;font-weight:400;font-size:14px;color:var(--soft)}
+input{font:inherit;width:100%;min-height:44px;padding:8px;border:1px solid light-dark(#8b9599,#5d6d72);border-radius:4px;background:var(--field);color:var(--ink)}
+input:disabled{border-color:transparent;background:none;opacity:1;-webkit-text-fill-color:currentColor}
+input.c{border-width:2px;border-color:var(--link)}input.c:disabled{border-color:transparent}
+input[aria-invalid=true]{border-color:var(--red);outline:2px solid var(--red)}
+.act{display:flex;gap:6px;justify-content:flex-end}.act button{padding:4px 10px;font-size:14px}
+.bad{color:var(--red)}.good{color:var(--link)}
+form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;background:var(--wash);padding:16px;margin-top:20px}
+label{font-size:15px;color:var(--soft)}
+.empty{background:var(--wash);padding:28px 20px;display:grid;gap:14px;justify-items:start}
+.scroll{overflow-x:auto;margin:10px 0 28px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:600}th:first-child{text-align:left}thead th{color:var(--soft);font-weight:400;border-bottom:2px solid var(--ink)}tr.t *{font-weight:600}.k{background:var(--wash)}
+dialog{border:0;border-radius:6px;padding:22px;max-width:min(460px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 10px 50px #0006}dialog::backdrop{background:#0008}
+dialog div{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#msg{background:var(--red);color:var(--bg);padding:10px 16px;margin-bottom:16px;max-width:none}
+@media(max-width:860px){
+.tabs{grid-template-columns:1fr 1fr}.tabs button:last-child{grid-column:1/-1}
+.row.h{display:none}.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 0;border-bottom:2px solid var(--rule)}
+.row>:first-child,.row>.act{grid-column:1/-1}.row i{display:block}.row>:first-child input{font-weight:600}.row i{text-align:left}.row div.n>span{display:block;padding:10px 8px}.act{justify-content:flex-start}
+form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="barra">
-  <div><strong>Budget impresa edile</strong><select id="scelta" aria-label="Budget aperto"></select></div>
-  <nav id="nav" aria-label="Sezioni"></nav>
-</header>
-<main id="pagina"></main>
+<header><h1>Costi previsionali</h1><div class="year"><button id="giu" aria-label="Anno precedente">‹</button><b id="anno"></b><button id="su" aria-label="Anno successivo">›</button></div></header>
+<main><p id="msg" role="alert" hidden></p><div id="app"><p class="soft">Carico i costi…</p></div></main>
+<dialog id="dlg"><p id="dtxt"></p><div><button class="go" id="dsi"></button><button id="dno">Annulla</button></div></dialog>
 <script>
 "use strict";
-/* ---------- Costanti ---------- */
-const CHIAVE = "budget-edile-v1"; // I dati salvati devono restare leggibili: aggiungere campi, non rinominarli.
-const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
-const aMese = (i) => (/^A/.test(MESI[i]) ? "ad " : "a ") + MESI[i].toLowerCase();
-const M3 = MESI.map((m) => m.slice(0, 3));
-const CAT = { mano: "Manodopera", mat: "Materiali", sub: "Subappalti", noli: "Noli e mezzi", tras: "Trasporti e discarica", sic: "Sicurezza", altri: "Altri costi di cantiere" };
-const DILAZIONI = { mano: 0, mat: 2, sub: 2, noli: 1, tras: 1, sic: 1, altri: 1 };
-const TIPI_CE = { struttura: "Spese generali", ammortamenti: "Ammortamenti", finanziari: "Oneri finanziari" };
-const TIPI_CASSA = { entrata: "Altra entrata", uscita: "Altra uscita", investimento: "Investimento", rimborso: "Rimborso prestiti (capitale)", imposte: "Pagamento imposte" };
-const RIP = { mensile: "Ogni mese", trimestrale: "Ogni trimestre", ...Object.fromEntries(MESI.map((m, i) => [String(i), m])) };
-const SCENARI = { acquisite: "Solo commesse acquisite", ponderato: "Trattative pesate per probabilità", tutte: "Tutte le commesse al 100%" };
-const STATI = { acquisita: "Acquisita", trattativa: "In trattativa", persa: "Persa" };
-const PAGINE = { riepilogo: "Riepilogo", commesse: "Commesse", spese: "Spese generali", conto: "Conto economico", cassa: "Cassa", consuntivi: "Consuntivi", scostamenti: "Scostamenti", impostazioni: "Impostazioni" };
-
-/* ---------- Utilità ---------- */
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+{
+const MESI = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"], M3 = MESI.map((m) => m.slice(0, 3));
+const TIPICHE = ["Manodopera", "Materiali", "Subappalti", "Noli e mezzi", "Trasporti e discarica", "Sicurezza", "Personale di sede", "Spese generali"];
+const $ = (s) => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const zeri = () => Array(12).fill(0);
-const somma = (a) => a.reduce((x, y) => x + y, 0);
-const piu = (a, b, k = 1) => a.map((x, i) => x + k * b[i]);
-const fmt = (d) => new Intl.NumberFormat("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
-const F0 = fmt(0), F1 = fmt(1), FI = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 4, useGrouping: "always" });
-const num = (x) => F0.format(Math.round(x) || 0);
-const euro = (x) => num(x) + " €";
-const perc = (a, b) => (Math.abs(b) > 0.004 ? F1.format((a / b) * 100) + "%" : "–");
-// Accetta 1.250,50 · 1250,5 · 1250.5 · 1.250 (= milleduecentocinquanta)
+const somma = (a) => a.reduce((x, y) => x + y, 0), Q = [0, 1, 2, 3];
+const F = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" }), F2 = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2, useGrouping: "always" });
+const num = (x) => F.format(Math.round(x) || 0), segno = (x) => (Math.round(x) > 0 ? "+" : "") + num(x), col = (x) => (Math.round(x) > 0 ? "bad" : Math.round(x) < 0 ? "good" : "");
+const mostra = (x) => (x === null || x === 0 ? "" : F2.format(x));
+// Accetta 1.250,50 · 1250,5 · 1250.5 · 1.250 (milleduecentocinquanta). Vuoto = null.
 function leggi(t) {
-  t = String(t).replace(/[\s€%']/g, "");
-  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
-  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
-  if (t === "") return 0;
-  return /^-?\d*\.?\d*$/.test(t) && Number.isFinite(Number(t)) ? Number(t) : NaN;
+  t = String(t).replace(/[\s€']/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return t === "" ? null : /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
 }
+const n = (v) => (Number.isFinite(v) ? v : 0);
+const pulisci = (d) => ({ anno: n(d.anno), nome: String(d.nome ?? ""), ordine: n(d.ordine), mesi: MESI.map((_, i) => n(d.mesi?.[i])), cons: Q.map((q) => (Number.isFinite(d.cons?.[q]) ? d.cons[q] : null)) });
 
-/* ---------- Dati ---------- */
-const nuovaSpesa = (tipo, desc = "", importo = 0, rip = "mensile") => ({ id: nuovoId(), tipo, desc, importo, rip });
-const nuovaVoce = (cat = "mano", desc = "", um = "a corpo", qta = 1, prezzo = 0) => ({ id: nuovoId(), cat, desc, um, qta, prezzo });
-function nuovaCommessa(anno, x = {}) {
-  return { id: nuovoId(), codice: "", nome: "", committente: "", stato: "acquisita", prob: 50, importo: 0, gia: 0, inizioM: 0, inizioA: anno, fineM: 11, fineA: anno,
-    dist: "lineare", mesi: zeri(), incasso: 2, ritenuta: 0, voci: [], ...x };
+/* Dati: "voci" (una scheda per voce e anno: mesi[12] previsti, cons[4] consolidati) e "anni" (chiusi[4]).
+   Nella pagina online stanno nel suo archivio; nel file scaricato, nel browser. Aggiungere campi, non rinominarli. */
+const CH = "costi-previsionali-v1", D = { voci: {}, anni: {} };
+let db = null, pronto = false, attesa = false;
+let anno = new Date().getFullYear() + (new Date().getMonth() > 9 ? 1 : 0), vista = 0;
+try { const p = JSON.parse(localStorage.getItem(CH + "-vista")); if (p?.anno) { anno = p.anno; vista = p.vista; } } catch {}
+const ricorda = () => { try { localStorage.setItem(CH + "-vista", JSON.stringify({ anno, vista })); } catch {} };
+const errore = (t) => { $("#msg").textContent = t || ""; $("#msg").hidden = !t; };
+const code = {}, timer = {};
+function salva(c, id) {
+  if (!db) { try { localStorage.setItem(CH, JSON.stringify(D)); errore(); } catch { errore("Questo browser non salva i dati: quello che scrivi andrà perso alla chiusura."); } return; }
+  const k = c + "/" + id;
+  if (code[k]) { code[k].ancora = true; return; } // una scrittura alla volta per scheda, sempre con l'ultimo valore
+  code[k] = {};
+  const v = D[c][id], doc = db.doc(k);
+  (v ? doc.set(JSON.parse(JSON.stringify(v))) : doc.delete()).then(() => errore(), () => errore("Ultima modifica non salvata: controlla la connessione e riscrivi l'importo."))
+    .finally(() => { const a = code[k].ancora; delete code[k]; if (a) salva(c, id); });
 }
-function nuovoBudget(anno, x = {}) {
-  return { id: nuovoId(), nome: "Budget " + anno, anno, impresa: "", stato: "bozza", scenario: "ponderato", saldo: 0, aliquota: 27.9, dilazioni: { ...DILAZIONI }, commesse: [], consuntivi: [],
-    spese: [...["Personale di sede (tecnici e amministrativi)", "Compensi amministratori", "Affitto sede e magazzino", "Utenze e telefonia", "Consulenze (fiscale, lavoro, legale)", "Assicurazioni e fideiussioni", "Attestazione SOA e certificazioni", "Automezzi e carburante di sede", "Software e attrezzature d'ufficio", "Gare e spese commerciali", "Formazione e sicurezza aziendale"].map((d) => nuovaSpesa("struttura", d)),
-      nuovaSpesa("ammortamenti", "Ammortamento mezzi e attrezzature"), nuovaSpesa("finanziari", "Interessi e commissioni bancarie"),
-      nuovaSpesa("entrata", "Incasso crediti dell'anno precedente", 0, "0"), nuovaSpesa("uscita", "Pagamento debiti dell'anno precedente", 0, "0")], ...x };
-}
-// Riporta alla forma attesa un budget salvato o importato (campi mancanti, numeri scritti come testo).
-function sistema(b) {
-  const n = (v, d = 0) => (v === null || v === "" || !Number.isFinite(Number(v)) ? d : Number(v));
-  const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
-  const scegli = (v, ogg, d) => (Object.hasOwn(ogg, v) ? v : d);
-  const mese = (v, d) => Math.min(11, Math.max(0, Math.trunc(n(v, d))));
-  const anno = Math.trunc(n(b.anno, new Date().getFullYear()));
-  const r = { ...nuovoBudget(anno), ...b, anno, saldo: n(b.saldo), aliquota: n(b.aliquota, 27.9) };
-  r.id = String(r.id); r.stato = b.stato === "approvato" ? "approvato" : "bozza"; r.scenario = scegli(b.scenario, SCENARI, "ponderato");
-  r.dilazioni = Object.fromEntries(Object.keys(CAT).map((k) => [k, n(b.dilazioni?.[k], DILAZIONI[k])]));
-  r.commesse = lista(b.commesse).map((c) => ({ ...nuovaCommessa(anno), ...c, id: String(c.id || nuovoId()), stato: scegli(c.stato, STATI, "acquisita"), dist: c.dist === "manuale" ? "manuale" : "lineare",
-    prob: n(c.prob, 50), importo: n(c.importo), gia: n(c.gia), inizioM: mese(c.inizioM, 0), fineM: mese(c.fineM, 11), inizioA: Math.trunc(n(c.inizioA, anno)), fineA: Math.trunc(n(c.fineA, anno)), incasso: n(c.incasso, 2), ritenuta: n(c.ritenuta),
-    mesi: zeri().map((_, i) => n(c.mesi?.[i])), voci: lista(c.voci).map((v) => ({ ...nuovaVoce(), ...v, cat: scegli(v.cat, CAT, "altri"), qta: n(v.qta), prezzo: n(v.prezzo) })) }));
-  r.spese = lista(b.spese).map((s) => ({ ...nuovaSpesa("struttura"), ...s, tipo: scegli(s.tipo, { ...TIPI_CE, ...TIPI_CASSA }, "struttura"), importo: n(s.importo), rip: scegli(s.rip, RIP, "mensile") }));
-  r.consuntivi = lista(b.consuntivi).map((x) => ({ id: nuovoId(), desc: "", ...x, mese: mese(x.mese, 0), commessa: String(x.commessa ?? ""), voce: scegli(x.voce, { ricavi: 1, ...CAT, ...TIPI_CE }, "altri"), importo: n(x.importo) }));
-  return r;
-}
-let S, B, memoria = true;
-function carica() {
-  let t = null;
-  try { t = localStorage.getItem(CHIAVE); } catch { memoria = false; }
-  if (t) {
-    try { const d = JSON.parse(t); S = { ...d, budget: d.budget.map(sistema) }; }
-    catch { // Dati illeggibili: si tiene da parte una copia prima di ripartire.
-      try { localStorage.setItem(CHIAVE + "-illeggibile-" + Date.now(), t); } catch { /* niente spazio */ }
-    }
+async function avvia() {
+  if (window.claude?.use) {
+    const lento = setTimeout(() => { if (!pronto) $("#app").innerHTML = `<p>I dati non rispondono. Controlla la connessione e riapri la pagina.</p>`; }, 10000);
+    db = await claude.use("db");
+    if (!db) { clearTimeout(lento); $("#app").innerHTML = `<p>Per vedere e salvare i costi accedi al tuo account Claude e riapri la pagina.</p>`; return; }
+    const arrivati = new Set();
+    for (const c of ["voci", "anni"]) db.collection(c).onSnapshot((s) => {
+      const nuovo = {};
+      s.docs.forEach((d) => { nuovo[d.id] = c === "voci" ? pulisci(d.data()) : { chiusi: Q.map((q) => d.data().chiusi?.[q] === true) }; });
+      // Le modifiche locali non ancora arrivate all'archivio valgono più di quello che si legge.
+      for (const k of [...Object.keys(code), ...Object.keys(timer).map((id) => "voci/" + id)]) { const [cc, id] = k.split("/"); if (cc === c) { if (D[c][id]) nuovo[id] = D[c][id]; else delete nuovo[id]; } }
+      const ord = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]])), uguale = ord(nuovo) === ord(D[c]);
+      D[c] = nuovo; arrivati.add(c);
+      if (arrivati.size < 2) return;
+      clearTimeout(lento);
+      if (!pronto || !uguale) { pronto = true; if ($("#app").contains(document.activeElement) && document.activeElement.tagName === "INPUT") attesa = true; else disegna(); }
+    }, () => { clearTimeout(lento); errore("Non riesco a leggere i dati salvati. Riapri la pagina."); });
+    return;
   }
-  if (!S?.budget?.length) { const b = nuovoBudget(new Date().getFullYear() + (new Date().getMonth() > 7 ? 1 : 0)); S = { v: 1, attivo: b.id, budget: [b] }; }
-  attiva(S.attivo);
-}
-function attiva(id) { B = S.budget.find((b) => b.id === id) || S.budget[0]; S.attivo = B.id; }
-function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(S)); memoria = true; } catch { memoria = false; } $("#avviso-memoria")?.toggleAttribute("hidden", memoria); }
-
-/* ---------- Calcoli ---------- */
-const ripartisci = (s) => zeri().map((_, m) => (s.rip === "mensile" ? s.importo / 12 : s.rip === "trimestrale" ? (m % 3 === 2 ? s.importo / 4 : 0) : Number(s.rip) === m ? s.importo : 0));
-const ritarda = (a, k) => { const r = zeri(); k = Math.max(0, Math.round(k)); a.forEach((x, m) => { if (m + k < 12) r[m + k] += x; }); return r; };
-function calcolaCommessa(b, c) {
-  const residuo = Math.max(0, c.importo - c.gia), g = b.anno * 12, da = c.inizioA * 12 + c.inizioM, a = c.fineA * 12 + c.fineM, s = Math.max(da, g);
-  const lineare = zeri().map((_, m) => (g + m >= s && g + m <= a ? residuo / (a - s + 1) : 0));
-  const prod = c.dist === "manuale" ? c.mesi : lineare;
-  const peso = c.stato === "acquisita" ? 1 : c.stato === "persa" ? 0 : b.scenario === "tutte" ? 1 : b.scenario === "ponderato" ? Math.min(100, Math.max(0, c.prob)) / 100 : 0;
-  const costiFinire = Object.fromEntries(Object.keys(CAT).map((k) => [k, somma(c.voci.filter((v) => v.cat === k).map((v) => v.qta * v.prezzo))]));
-  const costoFinire = somma(Object.values(costiFinire));
-  const ricavi = prod.map((x) => x * peso);
-  // I costi maturano insieme ai lavori: stessa quota del residuo prodotta in ciascun mese.
-  const costi = Object.fromEntries(Object.keys(CAT).map((k) => [k, ricavi.map((x) => (residuo ? (x / residuo) * costiFinire[k] : 0))]));
-  const avvisi = [];
-  if (a < da) avvisi.push("La fine dei lavori è prima dell'inizio.");
-  else if (residuo && a < g && c.dist === "lineare") avvisi.push(`La fine dei lavori è prima del ${b.anno}: i lavori rimasti non entrano nel budget.`);
-  if (c.gia > c.importo) avvisi.push("I lavori già eseguiti superano l'importo del contratto.");
-  if (da < g && !c.gia && c.importo) avvisi.push("I lavori sono iniziati negli anni scorsi: indica i lavori già eseguiti.");
-  if (somma(prod) > residuo + 1) avvisi.push(`La produzione mensile inserita supera i lavori da eseguire (${euro(residuo)}).`);
-  if (residuo && !costoFinire) avvisi.push("Mancano i costi: il margine risulta pari ai ricavi.");
-  if (costoFinire > residuo) avvisi.push("I costi superano i ricavi: la commessa è in perdita.");
-  return { c, residuo, peso, prod, ricavi, costi, costoFinire, costiFinire, tr: somma(ricavi), tc: somma(Object.values(costi).map(somma)), avvisi };
-}
-function calcola(b) {
-  const com = b.commesse.map((c) => calcolaCommessa(b, c)), r = { com };
-  r.ricavi = com.reduce((t, x) => piu(t, x.ricavi), zeri());
-  r.costi = Object.fromEntries(Object.keys(CAT).map((k) => [k, com.reduce((t, x) => piu(t, x.costi[k]), zeri())]));
-  r.diretti = Object.values(r.costi).reduce((t, x) => piu(t, x), zeri());
-  r.margine = piu(r.ricavi, r.diretti, -1);
-  r.tipo = Object.fromEntries(Object.keys({ ...TIPI_CE, ...TIPI_CASSA }).map((k) => [k, b.spese.filter((s) => s.tipo === k).reduce((t, s) => piu(t, ripartisci(s)), zeri())]));
-  r.mol = piu(r.margine, r.tipo.struttura, -1);
-  r.operativo = piu(r.mol, r.tipo.ammortamenti, -1);
-  r.lordo = piu(r.operativo, r.tipo.finanziari, -1);
-  r.imposte = Math.max(0, (somma(r.lordo) * b.aliquota) / 100);
-  r.netto = somma(r.lordo) - r.imposte;
-  r.fissi = somma(r.tipo.struttura) + somma(r.tipo.ammortamenti) + somma(r.tipo.finanziari);
-  const mp = somma(r.ricavi) ? somma(r.margine) / somma(r.ricavi) : 0;
-  r.pareggio = mp > 0 ? r.fissi / mp : null;
-  // Cassa
-  r.incassi = com.reduce((t, x) => piu(t, ritarda(x.ricavi, x.c.incasso), 1 - x.c.ritenuta / 100), zeri());
-  r.pagamenti = Object.fromEntries(Object.keys(CAT).map((k) => [k, ritarda(r.costi[k], b.dilazioni[k])]));
-  r.entrate = piu(r.incassi, r.tipo.entrata);
-  r.uscite = [...Object.values(r.pagamenti), r.tipo.struttura, r.tipo.finanziari, r.tipo.uscita, r.tipo.investimento, r.tipo.rimborso, r.tipo.imposte].reduce((t, x) => piu(t, x), zeri());
-  r.flusso = piu(r.entrate, r.uscite, -1);
-  let sal = b.saldo; r.saldo = r.flusso.map((x) => (sal += x));
-  r.minimo = Math.min(...r.saldo); r.meseMinimo = r.saldo.indexOf(r.minimo);
-  r.crediti = somma(r.ricavi) - somma(r.incassi);
-  r.debiti = somma(r.diretti) - somma(Object.values(r.pagamenti).map(somma));
-  return r;
-}
-function confronta(b, r, fino) {
-  const pre = (a) => somma(a.slice(0, fino + 1)), cons = (f) => somma(b.consuntivi.filter((x) => x.mese <= fino && f(x)).map((x) => x.importo));
-  const riga = (nome, bud, con, ricavo) => ({ nome, bud, con, delta: con - bud, bene: ricavo ? con - bud : bud - con });
-  const voci = [riga("Ricavi", pre(r.ricavi), cons((x) => x.voce === "ricavi"), true),
-    ...Object.entries(CAT).map(([k, n]) => riga(n, pre(r.costi[k]), cons((x) => x.voce === k))),
-    ...Object.entries(TIPI_CE).map(([k, n]) => riga(n, pre(r.tipo[k]), cons((x) => x.voce === k)))];
-  const t = (k) => voci[0][k] - somma(voci.slice(1).map((v) => v[k]));
-  voci.push({ ...riga("Risultato prima delle imposte", t("bud"), t("con"), true), tot: true });
-  const commesse = r.com.map((x) => {
-    const mie = (f) => cons((y) => y.commessa === x.c.id && f(y));
-    const rb = pre(x.ricavi), cb = somma(Object.values(x.costi).map(pre)), rc = mie((y) => y.voce === "ricavi"), cc = mie((y) => y.voce !== "ricavi");
-    return { nome: nomeC(x.c), rb, rc, cb, cc, mb: rb - cb, mc: rc - cc };
-  });
-  return { voci, commesse };
-}
-const nomeC = (c) => [c.codice, c.nome].filter(Boolean).join(" · ") || "Commessa senza nome";
-
-/* ---------- Pezzi di pagina ---------- */
-// data-k = campo da scrivere (percorso dentro il budget); data-o = valore calcolato, aggiornato mentre si scrive.
-const testo = (k, v, cl = "", x = "") => `<input data-k="${k}" value="${esc(v)}" class="${cl}" ${x}>`;
-const numero = (k, v, x = "") => `<input data-k="${k}" data-t="n" inputmode="decimal" class="n" value="${esc(FI.format(v))}" ${x}>`;
-const menu = (k, v, ogg, x = "") => `<select data-k="${k}" ${x}>${Object.entries(ogg).map(([a, n]) => `<option value="${esc(a)}"${String(v) === a ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
-const menuMese = (k, v, x = "") => `<select data-k="${k}" data-t="i" ${x}>${MESI.map((n, i) => `<option value="${i}"${v === i ? " selected" : ""}>${n}</option>`).join("")}</select>`;
-const out = (t, cl = "", tag = "span") => `<${tag} data-o class="${cl}">${t}</${tag}>`;
-const segno = (x) => (Math.round(x) < 0 ? " neg" : "");
-const cella = (x, f = num) => out(f(x), "n" + segno(x), "td");
-const togli = (az, i, cosa) => `<td><button type="button" class="pericolo" data-az="${az}" data-i="${i}" aria-label="Elimina ${esc(cosa || "riga")}">✕</button></td>`;
-const chiuso = () => (B.stato === "approvato" ? " disabled" : "");
-const notaChiuso = () => (B.stato === "approvato" ? `<p class="avviso noprint">Budget approvato: i valori sono bloccati. Puoi registrare i consuntivi, oppure riaprirlo dalle Impostazioni.</p>` : "");
-const testaMesi = (prima) => `<thead><tr><th>${prima}</th>${M3.map((m) => `<th class="n">${m}</th>`).join("")}<th class="n">Totale</th></tr></thead>`;
-const rigaMesi = (nome, a, cl = "", tot = somma(a)) => `<tr class="${cl}"><th scope="row">${esc(nome)}</th>${a.map((x) => cella(x)).join("")}${cella(tot)}</tr>`;
-const kpi = (nome, v, sotto = "", s = 0) => `<div><span>${nome}</span><b data-o class="${segno(s)}">${v}</b>${out(sotto, "", "small")}</div>`;
-const testata = (t, comandi = "") => `<p class="stampa">${esc(B.impresa)} ${esc(B.nome)} · anno ${B.anno} · ${B.stato}</p><div class="testa"><h1>${t}</h1><div class="comandi">${comandi}</div></div>`;
-const STAMPA = `<button type="button" data-az="stampa">Stampa o PDF</button><button type="button" data-az="excel">Scarica Excel</button>`;
-let fino = new Date().getMonth();
-
-/* ---------- Pagine ---------- */
-const P = {
-  riepilogo(r) {
-    const vuoto = !B.commesse.length && !B.spese.some((s) => s.importo), tr = somma(r.ricavi), avv = [];
-    if (r.minimo < -0.5) avv.push(`La cassa va in negativo: minimo ${euro(r.minimo)} ${aMese(r.meseMinimo)}.`);
-    r.com.filter((x) => x.peso).forEach((x) => x.avvisi.forEach((a) => avv.push(`${nomeC(x.c)}: ${a}`)));
-    return testata(`${esc(B.nome)}`, STAMPA) + `<p class="tenue">${esc(B.impresa)} Anno ${B.anno} · ${B.stato} · ${SCENARI[B.scenario].toLowerCase()} · importi IVA esclusa</p>
-    ${vuoto ? `<div class="scheda"><h2>Da dove si comincia</h2><p>1. In <a href="#impostazioni">Impostazioni</a> controlla anno, impresa e saldo di cassa iniziale.<br>2. In <a href="#commesse">Commesse</a> inserisci i cantieri con importo, durata e costi.<br>3. In <a href="#spese">Spese generali</a> scrivi gli importi annui.</p><button type="button" data-az="esempio">Apri un budget di esempio</button></div>` : ""}
-    <div class="kpi">${kpi("Ricavi", euro(tr), ((n) => (n === 1 ? "1 commessa" : n + " commesse"))(r.com.filter((x) => x.tr).length))}
-      ${kpi("Margine delle commesse", euro(somma(r.margine)), perc(somma(r.margine), tr) + " dei ricavi", somma(r.margine))}
-      ${kpi("Spese generali", euro(somma(r.tipo.struttura)), perc(somma(r.tipo.struttura), somma(r.diretti)) + " dei costi di cantiere")}
-      ${kpi("Margine operativo lordo", euro(somma(r.mol)), perc(somma(r.mol), tr) + " dei ricavi", somma(r.mol))}
-      ${kpi("Utile netto stimato", euro(r.netto), perc(r.netto, tr) + " dei ricavi", r.netto)}
-      ${kpi("Ricavi di pareggio", r.pareggio === null ? "–" : euro(r.pareggio), "per coprire tutti i costi fissi")}
-      ${kpi("Cassa a fine anno", euro(r.saldo[11]), "minimo " + euro(r.minimo) + " " + aMese(r.meseMinimo), r.saldo[11])}</div>
-    ${avv.map((a) => `<p class="avviso">${esc(a)}</p>`).join("")}
-    ${B.commesse.length ? tabCommesse(r, false) : ""}`;
-  },
-  commesse(r) {
-    return testata("Commesse", B.stato === "approvato" ? "" : `<button type="button" class="primario" data-az="nuova-commessa">Nuova commessa</button>`) + notaChiuso() +
-      `<fieldset${chiuso()}><label style="max-width:360px;margin-bottom:16px">Come contare le trattative ${menu("scenario", B.scenario, SCENARI)}</label></fieldset>` +
-      (B.commesse.length ? tabCommesse(r, true) : `<div class="scheda vuoto">Nessuna commessa. Aggiungi i cantieri acquisiti e le gare in trattativa.</div>`);
-  },
-  commessa(r, id) {
-    const i = B.commesse.findIndex((c) => c.id === id), c = B.commesse[i], x = r.com[i], k = `commesse.${i}.`;
-    if (!c) return `<p class="vuoto">Commessa non trovata. <a href="#commesse">Torna alle commesse</a></p>`;
-    const mf = x.residuo - x.costoFinire;
-    return `<p class="noprint"><a href="#commesse">← Commesse</a></p>` + testata(out(esc(nomeC(c))), B.stato === "approvato" ? "" : `<button type="button" data-az="duplica-commessa" data-i="${i}">Duplica</button><button type="button" class="pericolo" data-az="elimina-commessa" data-i="${i}">Elimina</button>`) + notaChiuso() + out(x.avvisi.map(esc).join("<br>"), "avviso", "p") + `<fieldset${chiuso()}>
-    <section class="scheda"><h2>Contratto</h2><div class="griglia">
-      <label>Codice ${testo(k + "codice", c.codice, "", 'maxlength="20"')}</label><label>Nome del cantiere ${testo(k + "nome", c.nome)}</label><label>Committente ${testo(k + "committente", c.committente)}</label>
-      <label>Stato ${menu(k + "stato", c.stato, STATI, "data-r")}</label>
-      ${c.stato === "trattativa" ? `<label>Probabilità di acquisirla (%) ${numero(k + "prob", c.prob)}</label>` : ""}
-      <label>Importo al netto del ribasso (€) ${numero(k + "importo", c.importo)}</label><label>Già eseguito prima del ${B.anno} (€) ${numero(k + "gia", c.gia)}</label>
-      <label>Mese di inizio ${menuMese(k + "inizioM", c.inizioM)}</label><label>Anno di inizio ${testo(k + "inizioA", c.inizioA, "", 'data-t="a" inputmode="numeric" maxlength="4"')}</label>
-      <label>Mese di fine ${menuMese(k + "fineM", c.fineM)}</label><label>Anno di fine ${testo(k + "fineA", c.fineA, "", 'data-t="a" inputmode="numeric" maxlength="4"')}</label>
-      <label>Incasso dopo (mesi) ${numero(k + "incasso", c.incasso)}</label><label>Ritenuta a garanzia (%) ${numero(k + "ritenuta", c.ritenuta)}</label></div></section>
-    <section class="scheda"><h2>Costi per finire i lavori</h2><p class="tenue">Solo i costi ancora da sostenere, anche oltre il ${B.anno}: l'app porta nell'anno la quota che corrisponde ai lavori eseguiti.</p>
-      <div class="scorri"><table><thead><tr><th>Categoria</th><th>Descrizione</th><th>Unità</th><th class="n">Quantità</th><th class="n">Prezzo €</th><th class="n">Importo €</th><th></th></tr></thead><tbody>
-      ${c.voci.map((v, j) => `<tr><td>${menu(`${k}voci.${j}.cat`, v.cat, CAT, 'class="medio" aria-label="Categoria"')}</td><td>${testo(`${k}voci.${j}.desc`, v.desc, "largo", 'aria-label="Descrizione"')}</td><td>${testo(`${k}voci.${j}.um`, v.um, "corto", 'aria-label="Unità"')}</td><td>${numero(`${k}voci.${j}.qta`, v.qta, 'aria-label="Quantità"')}</td><td>${numero(`${k}voci.${j}.prezzo`, v.prezzo, 'aria-label="Prezzo"')}</td>${cella(v.qta * v.prezzo)}${togli("elimina-voce", i + "." + j, v.desc)}</tr>`).join("") || `<tr><td colspan="7" class="vuoto">Nessun costo inserito.</td></tr>`}
-      <tr class="tot"><td colspan="5">Totale costi</td>${cella(x.costoFinire)}<td></td></tr></tbody></table></div>
-      <button type="button" data-az="nuova-voce" data-i="${i}">Aggiungi costo</button></section>
-    <section class="scheda"><h2>Produzione del ${B.anno}</h2><label style="max-width:360px;margin-bottom:12px">Come distribuire i lavori ${menu(k + "dist", c.dist, { lineare: "In parti uguali fra inizio e fine", manuale: "Scrivo io gli importi mese per mese" }, "data-r")}</label>
-      ${c.dist === "manuale" ? `<div class="griglia" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${MESI.map((m, j) => `<label>${m} (€) ${numero(`${k}mesi.${j}`, c.mesi[j])}</label>`).join("")}</div>` : `<div class="scorri"><table class="mesi">${testaMesi("€")}<tbody>${rigaMesi("Lavori eseguiti", x.prod)}</tbody></table></div>`}</section></fieldset>
-    <div class="kpi">${kpi("Lavori da eseguire", euro(x.residuo), `di cui ${euro(somma(x.prod))} nel ${B.anno}`)}${kpi("Margine sui lavori da eseguire", euro(mf), perc(mf, x.residuo) + " dei ricavi", mf)}${kpi(`Ricavi nel budget ${B.anno}`, euro(x.tr), x.peso === 1 ? "contata per intero" : `contata al ${F0.format(x.peso * 100)}%`)}${kpi(`Margine nel budget ${B.anno}`, euro(x.tr - x.tc), "", x.tr - x.tc)}</div>`;
-  },
-  spese(r) {
-    return testata("Spese generali") + notaChiuso() + `<p class="tenue">Costi dell'impresa che non dipendono da un singolo cantiere. Scrivi l'importo di tutto l'anno. Gli ammortamenti pesano sul risultato ma non sulla cassa.</p>` + tabSpese(r, TIPI_CE, "struttura");
-  },
-  conto(r) {
-    const T = somma(r.ricavi);
-    return testata("Conto economico", STAMPA) + `<div class="scorri"><table class="mesi">${testaMesi("€")}<tbody>${rigaMesi("Ricavi", r.ricavi, "tot")}${Object.entries(CAT).map(([k, n]) => rigaMesi(n, r.costi[k])).join("")}
-      ${rigaMesi("Margine delle commesse", r.margine, "tot")}${rigaMesi("Spese generali", r.tipo.struttura)}${rigaMesi("Margine operativo lordo", r.mol, "tot")}${rigaMesi("Ammortamenti", r.tipo.ammortamenti)}${rigaMesi("Risultato operativo", r.operativo, "tot")}${rigaMesi("Oneri finanziari", r.tipo.finanziari)}${rigaMesi("Risultato prima delle imposte", r.lordo, "tot")}
-      <tr><th scope="row">Imposte stimate</th><td colspan="12"></td>${cella(r.imposte)}</tr><tr class="tot"><th scope="row">Utile netto stimato</th><td colspan="12"></td>${cella(r.netto)}</tr></tbody></table></div>
-      <p class="tenue">Utile netto: ${perc(r.netto, T)} dei ricavi. Le imposte sono una stima (${FI.format(B.aliquota)}% del risultato, se positivo): il calcolo di IRES e IRAP va fatto con il commercialista.</p>`;
-  },
-  cassa(r) {
-    return testata("Cassa", STAMPA) + notaChiuso() + `<p class="tenue">Incassi e pagamenti previsti, IVA esclusa. I tempi di incasso si scelgono in ogni commessa, quelli di pagamento nelle <a href="#impostazioni">Impostazioni</a>.</p>
-      ${out(r.minimo < -0.5 ? `La cassa va in negativo: minimo ${euro(r.minimo)} ${aMese(r.meseMinimo)}.` : "", "avviso errore", "p")}
-      <div class="scorri"><table class="mesi">${testaMesi("€")}<tbody>${rigaMesi("Incassi dalle commesse", r.incassi)}${rigaMesi("Altre entrate", r.tipo.entrata)}${rigaMesi("Totale entrate", r.entrate, "tot")}
-      ${Object.entries(CAT).map(([k, n]) => rigaMesi(n, r.pagamenti[k])).join("")}${rigaMesi("Spese generali", r.tipo.struttura)}${rigaMesi("Oneri finanziari", r.tipo.finanziari)}${rigaMesi("Investimenti", r.tipo.investimento)}${rigaMesi("Rimborso prestiti", r.tipo.rimborso)}${rigaMesi("Imposte", r.tipo.imposte)}${rigaMesi("Altre uscite", r.tipo.uscita)}${rigaMesi("Totale uscite", r.uscite, "tot")}
-      ${rigaMesi("Entrate meno uscite", r.flusso)}${rigaMesi("Saldo a fine mese", r.saldo, "tot", r.saldo[11])}</tbody></table></div>
-      ${out(`A fine anno restano da incassare ${euro(r.crediti)} (ritenute comprese) e da pagare ${euro(r.debiti)} a fornitori e subappaltatori.`, "tenue", "p")}
-      <h2>Altri movimenti di cassa</h2><p class="tenue">Crediti e debiti dell'anno precedente, acquisto di mezzi, prestiti, versamenti di imposte.</p>` + tabSpese(r, TIPI_CASSA, "uscita");
-  },
-  consuntivi() {
-    const dest = { "": "Sede (spese generali)", ...Object.fromEntries(B.commesse.map((c) => [c.id, nomeC(c)])) };
-    return testata("Consuntivi", `<button type="button" class="primario" data-az="nuovo-consuntivo">Aggiungi consuntivo</button>`) + `<p class="tenue">Ricavi maturati e costi sostenuti davvero, IVA esclusa. Basta un totale al mese per ogni voce. Usa un importo negativo per una rettifica.</p>` +
-      (B.consuntivi.length ? `<div class="scorri"><table><thead><tr><th>Mese</th><th>Commessa</th><th>Voce</th><th>Descrizione</th><th class="n">Importo €</th><th></th></tr></thead><tbody>${B.consuntivi.map((x, i) => `<tr><td>${menuMese(`consuntivi.${i}.mese`, x.mese, 'class="medio" aria-label="Mese"')}</td><td>${menu(`consuntivi.${i}.commessa`, x.commessa, dest, 'class="largo" data-r aria-label="Commessa"')}</td><td>${menu(`consuntivi.${i}.voce`, x.voce, x.commessa ? { ricavi: "Ricavi", ...CAT } : TIPI_CE, 'class="medio" aria-label="Voce"')}</td><td>${testo(`consuntivi.${i}.desc`, x.desc, "largo", 'aria-label="Descrizione"')}</td><td>${numero(`consuntivi.${i}.importo`, x.importo, 'aria-label="Importo"')}</td>${togli("elimina-consuntivo", i, x.desc)}</tr>`).join("")}</tbody></table></div>` : `<div class="scheda vuoto">Nessun consuntivo registrato.</div>`);
-  },
-  scostamenti(r) {
-    const q = confronta(B, r, fino), d = (v) => out((v.delta > 0 ? "+" : "") + num(v.delta), "n " + ((v.tot ? incompleto : manca(v.bud, v.con)) ? "" : Math.round(v.bene) < 0 ? "neg" : Math.round(v.bene) > 0 ? "pos" : ""), "td");
-    const manca = (bud, con) => Math.round(bud) !== 0 && !con, incompleto = q.voci.some((v) => !v.tot && manca(v.bud, v.con));
-    const esito = (b, no) => no ? out(no, "", "td") : out(Math.round(b) < 0 ? "Peggio del budget" : Math.round(b) > 0 ? "Meglio del budget" : "In linea", Math.round(b) < 0 ? "neg" : Math.round(b) > 0 ? "pos" : "", "td");
-    return testata("Scostamenti", STAMPA) + `<label style="max-width:260px;margin-bottom:16px">Da gennaio a tutto <select id="fino">${MESI.map((m, i) => `<option value="${i}"${i === fino ? " selected" : ""}>${m}</option>`).join("")}</select></label>
-      ${B.stato === "bozza" ? `<p class="avviso noprint">Il budget è ancora in bozza: approvalo dalle <a href="#impostazioni">Impostazioni</a> per confrontare i consuntivi con valori fermi.</p>` : ""}${B.consuntivi.length ? "" : `<p class="avviso">Non ci sono ancora <a href="#consuntivi">consuntivi</a>: il confronto parte da zero.</p>`}
-      <div class="scorri"><table><thead><tr><th>Voce</th><th class="n">Budget €</th><th class="n">Consuntivo €</th><th class="n">Differenza €</th><th class="n">%</th><th>Esito</th></tr></thead><tbody>${q.voci.map((v) => `<tr class="${v.tot ? "tot" : ""}"><th scope="row">${v.nome}</th>${cella(v.bud)}${cella(v.con)}${d(v)}${out(perc(v.delta, Math.abs(v.bud)), "n", "td")}${esito(v.bene, v.tot ? incompleto && "Dati incompleti" : manca(v.bud, v.con) && "Nessun consuntivo")}</tr>`).join("")}</tbody></table></div>
-      <h2>Per commessa</h2>${q.commesse.length ? `<div class="scorri"><table><thead><tr><th>Commessa</th><th class="n">Ricavi budget</th><th class="n">Ricavi reali</th><th class="n">Costi budget</th><th class="n">Costi reali</th><th class="n">Margine budget</th><th class="n">Margine reale</th><th>Esito sul margine</th></tr></thead><tbody>${q.commesse.map((x) => `<tr><th scope="row">${esc(x.nome)}</th>${[x.rb, x.rc, x.cb, x.cc, x.mb, x.mc].map((n) => cella(n)).join("")}${esito(x.mc - x.mb, (manca(x.rb, x.rc) || manca(x.cb, x.cc)) && "Dati incompleti")}</tr>`).join("")}</tbody></table></div>` : `<p class="tenue">Nessuna commessa.</p>`}`;
-  },
-  impostazioni() {
-    return testata("Impostazioni") + `<fieldset${chiuso()}><section class="scheda"><h2>Questo budget</h2><div class="griglia"><label>Nome del budget ${testo("nome", B.nome)}</label><label>Impresa ${testo("impresa", B.impresa)}</label><label>Anno ${testo("anno", B.anno, "", 'data-t="a" inputmode="numeric" maxlength="4"')}</label><label>Cassa e banche al 1° gennaio (€) ${numero("saldo", B.saldo)}</label><label>Imposte stimate (% del risultato) ${numero("aliquota", B.aliquota)}</label></div></section>
-      <section class="scheda"><h2>Dopo quanti mesi si paga</h2><p class="tenue">0 = nello stesso mese del costo. I valori iniziali sono solo un punto di partenza.</p><div class="griglia">${Object.entries(CAT).map(([k, n]) => `<label>${n} ${numero("dilazioni." + k, B.dilazioni[k])}</label>`).join("")}</div></section></fieldset>
-      <section class="scheda"><h2>Approvazione</h2><p class="tenue">Stato: <strong>${B.stato}</strong>. Un budget approvato è bloccato; per una revisione conviene duplicarlo.</p><div class="comandi"><button type="button" class="${B.stato === "bozza" ? "primario" : ""}" data-az="approva">${B.stato === "bozza" ? "Approva il budget" : "Riapri il budget"}</button><button type="button" data-az="duplica">Duplica</button><button type="button" data-az="nuovo">Nuovo budget vuoto</button><button type="button" data-az="esempio">Budget di esempio</button><button type="button" class="pericolo" data-az="elimina">Elimina questo budget</button></div></section>
-      <section class="scheda"><h2>Copia di sicurezza</h2><p class="tenue">I budget sono salvati solo in questo browser. Esporta spesso una copia: serve anche per passarli a un altro computer.</p><div class="comandi"><button type="button" class="primario" data-az="esporta">Esporta tutti i budget</button><label class="bottone">Importa una copia <input type="file" id="importa" accept=".json,application/json"></label></div></section>`;
-  },
-};
-function tabCommesse(r, link) {
-  return `<div class="scorri"><table><thead><tr><th>Commessa</th><th>Stato</th><th class="n">Contratto €</th><th class="n">Ricavi ${B.anno} €</th><th class="n">Costi ${B.anno} €</th><th class="n">Margine €</th><th class="n">Margine %</th></tr></thead><tbody>${r.com.map((x) => `<tr><th scope="row"><a href="#commessa/${esc(encodeURIComponent(x.c.id))}">${esc(nomeC(x.c))}</a></th><td>${STATI[x.c.stato]}${x.c.stato === "trattativa" ? ` (${FI.format(x.c.prob)}%)` : ""}</td>${[x.c.importo, x.tr, x.tc, x.tr - x.tc].map((n) => cella(n)).join("")}${out(perc(x.tr - x.tc, x.tr), "n", "td")}</tr>`).join("")}
-    <tr class="tot"><th scope="row">Totale nel budget</th><td></td><td></td>${[r.ricavi, r.diretti, r.margine].map((a) => cella(somma(a))).join("")}${out(perc(somma(r.margine), somma(r.ricavi)), "n", "td")}</tr></tbody></table></div>`;
-}
-function tabSpese(r, tipi, base) {
-  const righe = B.spese.map((s, i) => [s, i]).filter(([s]) => Object.hasOwn(tipi, s.tipo));
-  return `<fieldset${chiuso()}><div class="scorri"><table><thead><tr><th>Descrizione</th><th>Tipo</th><th>Quando</th><th class="n">Importo annuo €</th><th></th></tr></thead><tbody>${righe.map(([s, i]) => `<tr><td>${testo(`spese.${i}.desc`, s.desc, "largo", 'aria-label="Descrizione"')}</td><td>${menu(`spese.${i}.tipo`, s.tipo, tipi, 'class="medio" aria-label="Tipo"')}</td><td>${menu(`spese.${i}.rip`, s.rip, RIP, 'class="medio" aria-label="Quando"')}</td><td>${numero(`spese.${i}.importo`, s.importo, 'aria-label="Importo annuo"')}</td>${togli("elimina-spesa", i, s.desc)}</tr>`).join("")}
-    ${tipi === TIPI_CE ? `<tr class="tot"><td colspan="3">Totale</td>${cella(r.fissi)}<td></td></tr>` : ""}</tbody></table></div><button type="button" data-az="nuova-spesa" data-i="${base}">Aggiungi riga</button></fieldset>`;
+  try { const s = JSON.parse(localStorage.getItem(CH)); for (const k in s?.voci) D.voci[k] = pulisci(s.voci[k]); Object.assign(D.anni, s?.anni); } catch {}
+  pronto = true; disegna();
 }
 
-/* ---------- Disegno ---------- */
-const rotta = () => { const [p, id] = location.hash.slice(1).split("/"); return [Object.hasOwn(P, p) ? p : "riepilogo", id ? decodeURIComponent(id) : ""]; };
-const corpo = () => { const [p, id] = rotta(); return `<p class="avviso errore" id="avviso-memoria"${memoria ? " hidden" : ""}>Questo browser non riesce a salvare i dati: esporta una copia dalle Impostazioni prima di chiudere.</p>` + P[p](calcola(B), id); };
-function disegna() {
-  const [p] = rotta();
-  $("#nav").innerHTML = Object.entries(PAGINE).map(([k, n]) => `<a href="#${k}"${k === p || (p === "commessa" && k === "commesse") ? ' aria-current="page"' : ""}>${n}</a>`).join("");
-  $("#scelta").innerHTML = S.budget.map((b) => `<option value="${esc(b.id)}"${b === B ? " selected" : ""}>${esc(b.nome)} (${b.stato})</option>`).join("");
-  $("#pagina").innerHTML = corpo();
+/* Calcoli */
+const voci = (a = anno) => Object.entries(D.voci).filter(([, v]) => v.anno === a).sort((x, y) => x[1].ordine - y[1].ordine || (x[0] < y[0] ? -1 : 1));
+const chiusi = () => D.anni[anno]?.chiusi || [false, false, false, false];
+const prev = (v, q) => somma(v.mesi.slice(q * 3, q * 3 + 3));
+const agg = (v, q) => (chiusi()[q] ? v.cons[q] ?? 0 : prev(v, q)); // trimestre consolidato: costo reale; altrimenti previsto
+const diff = (v, q) => (v.cons[q] === null ? null : v.cons[q] - prev(v, q));
+const scritti = (q) => voci().filter(([, v]) => v.cons[q] !== null);
+
+/* Disegno. data-o = valore calcolato, aggiornato senza toccare i campi. */
+const o = (t, c = "") => `<span data-o class="${c}">${t}</span>`;
+function riga([id, v], q) {
+  const k = chiusi()[q], d = diff(v, q), f = (campo, val, et, cl) => `<label class="n"><i>${et}</i><input class="n ${cl}" inputmode="decimal" id="${id}-${campo}" data-id="${esc(id)}" data-f="${campo}" value="${val}" placeholder="0" aria-label="${esc(v.nome)}, ${et}"${k ? " disabled" : ""}></label>`;
+  return `<div class="row"><div><input data-id="${esc(id)}" data-f="nome" id="${esc(id)}-nome" value="${esc(v.nome)}" aria-label="Nome della voce" maxlength="80"></div>${[0, 1, 2].map((j) => f("m" + (q * 3 + j), mostra(v.mesi[q * 3 + j]), M3[q * 3 + j], "")).join("")}
+    <div class="n"><i>Previsto</i>${o(num(prev(v, q)))}</div>${f("c" + q, v.cons[q] === null ? "" : F2.format(v.cons[q]), "Consolidato", "c").replace('placeholder="0"', 'placeholder="–"')}<div class="n"><i>Differenza</i>${o(d === null ? "–" : segno(d), d === null ? "" : col(d))}</div>
+    <div class="act">${k ? "" : `<button data-az="ripeti" data-id="${esc(id)}" title="Copia ${MESI[q * 3].toLowerCase()} nei mesi successivi">Ripeti</button>`}<button data-az="elimina" data-id="${esc(id)}" aria-label="Elimina ${esc(v.nome)}">Elimina</button></div></div>`;
 }
-// Aggiorna solo i valori calcolati, così chi scrive non perde il cursore.
+function trimestre(q) {
+  const V = voci(), k = chiusi()[q], s = scritti(q), P = somma(V.map(([, v]) => prev(v, q))), C = somma(s.map(([, v]) => v.cons[q])), dd = somma(s.map(([, v]) => diff(v, q)));
+  return `<div class="head"><div><h2>${q + 1}° trimestre ${anno}</h2><p class="soft">${k ? "Consolidato: nei totali dell'anno contano i costi reali." : "Scrivi i costi previsti di ogni mese. A fine trimestre inserisci quelli reali e consolida."}</p></div>${k ? `<button data-az="riapri">Riapri il trimestre</button>` : `<button class="go" data-az="consolida">Consolida il trimestre</button>`}</div>
+  <div class="row h"><span>Voce di costo, importi in €</span>${[0, 1, 2].map((j) => `<span class="n">${MESI[q * 3 + j]}</span>`).join("")}<span class="n">Previsto</span><span class="n">Consolidato</span><span class="n">Differenza</span><span></span></div>
+  ${V.map((x) => riga(x, q)).join("")}
+  <div class="row t"><span>Totale</span>${[0, 1, 2].map((j) => `<div class="n"><i>${M3[q * 3 + j]}</i>${o(num(somma(V.map(([, v]) => v.mesi[q * 3 + j]))))}</div>`).join("")}<div class="n"><i>Previsto</i>${o(num(P))}</div><div class="n"><i>Consolidato</i>${o(s.length ? num(C) : "–")}</div><div class="n"><i>Differenza</i>${o(s.length ? segno(dd) : "–", s.length ? col(dd) : "")}</div><span></span></div>
+  ${o(!k && s.length && s.length < V.length ? `La differenza riguarda solo le ${s.length} voci su ${V.length} con il consolidato inserito.` : "", "soft")}
+  <form id="nuova"><label>Nuova voce di costo<input id="nv-nome" maxlength="80" list="tip" required></label><label>Importo al mese, se fisso (€)<input id="nv-imp" inputmode="decimal" class="n" placeholder="facoltativo"></label><button class="go">Aggiungi</button><datalist id="tip">${TIPICHE.map((t) => `<option>${t}</option>`).join("")}</datalist></form>`;
+}
+function annuale() {
+  const V = voci(), k = chiusi(), T = (f) => somma(V.map(([, v]) => f(v))), tv = (v) => somma(v.mesi), ta = (v) => somma(Q.map((q) => agg(v, q)));
+  const r1 = (nome, f, t = "") => `<tr class="${t}"><th scope="row">${esc(nome)}</th>${MESI.map((_, m) => `<td>${num(f((v) => v.mesi[m]))}</td>`).join("")}<td>${num(f(tv))}</td></tr>`;
+  const r2 = (nome, f, t = "") => { const d = f((v) => ta(v) - tv(v)); return `<tr class="${t}"><th scope="row">${esc(nome)}</th>${Q.map((q) => `<td class="${k[q] ? "k" : ""}">${num(f((v) => agg(v, q)))}</td>`).join("")}<td>${num(f(ta))}</td><td>${num(f(tv))}</td><td class="${col(d)}">${segno(d)}</td></tr>`; };
+  return `<div class="head"><h2>Anno ${anno} per trimestre</h2><button data-az="excel" id="xls">Scarica Excel</button></div><p class="soft">I trimestri consolidati (colonne colorate) riportano i costi reali, gli altri il previsto.</p>
+  <div class="scroll"><table><thead><tr><th>€</th>${Q.map((q) => `<th class="${k[q] ? "k" : ""}">${q + 1}° trim.<br>${k[q] ? "consolidato" : "previsto"}</th>`).join("")}<th>Anno<br>aggiornato</th><th>Anno<br>previsto</th><th>Differenza</th></tr></thead><tbody>${V.map(([, v]) => r2(v.nome, (f) => f(v))).join("")}${r2("Totale", T, "t")}</tbody></table></div>
+  <h2>Costi previsti mese per mese</h2><div class="scroll"><table><thead><tr><th>€</th>${M3.map((m) => `<th>${m}</th>`).join("")}<th>Anno</th></tr></thead><tbody>${V.map(([, v]) => r1(v.nome, (f) => f(v))).join("")}${r1("Totale", T, "t")}</tbody></table></div>`;
+}
+function corpo() {
+  const V = voci();
+  if (!V.length) return `<div class="empty"><h2>Nessun costo per il ${anno}</h2><p>Parti dalle voci tipiche di un'impresa edile e scrivi gli importi mese per mese. Puoi rinominarle, eliminarle e aggiungerne altre.</p><button class="go" data-az="tipiche">Inizia con le voci tipiche</button>${voci(anno - 1).length ? `<button data-az="copia">Copia voci e previsioni del ${anno - 1}</button>` : ""}</div>`;
+  const P = somma(V.map(([, v]) => somma(v.mesi))), A = somma(V.flatMap(([, v]) => Q.map((q) => agg(v, q)))), k = chiusi();
+  return `<div class="sum"><div><span>Previsto ${anno}</span><b>${o(num(P) + " €")}</b></div><div><span>Aggiornato con i consolidati</span><b>${o(num(A) + " €")}</b></div><div><span>Differenza</span><b>${o(segno(A - P) + " €", col(A - P))}</b></div></div>
+  <div class="tabs">${Q.map((q) => `<button data-v="${q}" aria-pressed="${vista === q}"><b>${q + 1}° trimestre</b><span>${M3[q * 3]}–${M3[q * 3 + 2]}</span><span class="v" data-o>${num(somma(V.map(([, v]) => agg(v, q))))} €</span><span>${k[q] ? "consolidato" : "previsto"}</span></button>`).join("")}<button data-v="4" aria-pressed="${vista === 4}"><b>Anno</b><span>tutti i mesi</span></button></div>${vista === 4 ? annuale() : trimestre(vista)}`;
+}
+function disegna() { attesa = false; $("#anno").textContent = anno; if (pronto) $("#app").innerHTML = corpo(); }
 function aggiorna() {
   const t = document.createElement("template"); t.innerHTML = corpo();
-  const nuovi = $$("[data-o]", t.content), vecchi = $$("#pagina [data-o]");
-  if (nuovi.length !== vecchi.length) return disegna();
-  vecchi.forEach((e, i) => { e.innerHTML = nuovi[i].innerHTML; e.className = nuovi[i].className; });
+  const a = $$("[data-o]", t.content), b = $$("#app [data-o]");
+  if (a.length !== b.length) return disegna();
+  b.forEach((e, i) => { e.innerHTML = a[i].innerHTML; e.className = a[i].className; });
 }
-function scrivi(e) {
-  const k = e.dataset.k.split("."), ultimo = k.pop(), t = e.dataset.t;
-  let v = e.value;
-  if (t === "n") v = leggi(v); else if (t === "i") v = Number(v); else if (t === "a") v = /^(19|20|21)\d\d$/.test(v.trim()) ? Number(v) : NaN;
-  const errore = Number.isNaN(v);
-  e.setCustomValidity(errore ? (t === "a" ? "Scrivi un anno di quattro cifre" : "Scrivi un numero, per esempio 1.250,50") : "");
-  if (errore) return false;
-  k.reduce((o, x) => o[x], B)[ultimo] = v;
-  salva(); return true;
-}
-$("#pagina").addEventListener("input", (ev) => { const e = ev.target; if (e.dataset.k && e.tagName === "INPUT" && scrivi(e)) aggiorna(); });
-$("#pagina").addEventListener("change", async (ev) => {
-  const e = ev.target;
-  if (e.id === "fino") { fino = Number(e.value); return disegna(); }
-  if (e.id === "importa") return importa(e.files[0]);
-  if (!e.dataset.k) return;
-  if (!scrivi(e)) return e.reportValidity();
-  if (e.dataset.t === "n") e.value = FI.format(leggi(e.value));
-  const m = e.dataset.k.match(/^consuntivi\.(\d+)\.commessa$/);
-  if (m) { const x = B.consuntivi[m[1]]; if (x.commessa ? Object.hasOwn(TIPI_CE, x.voce) : !Object.hasOwn(TIPI_CE, x.voce)) x.voce = x.commessa ? "ricavi" : "struttura"; salva(); }
-  if ("r" in e.dataset) { const k = e.dataset.k; disegna(); $(`[data-k="${k}"]`)?.focus(); } else aggiorna();
-  if (e.dataset.k === "nome") $("#scelta").selectedOptions[0].textContent = `${B.nome} (${B.stato})`;
+
+/* Scrittura */
+$("#app").addEventListener("input", (ev) => {
+  const e = ev.target, { id, f } = e.dataset, v = D.voci[id]; if (!v) return;
+  if (f === "nome") v.nome = e.value; else {
+    const x = leggi(e.value), male = Number.isNaN(x); e.setAttribute("aria-invalid", male); if (male) return;
+    if (f[0] === "m") v.mesi[f.slice(1)] = x ?? 0; else v.cons[f.slice(1)] = x;
+    aggiorna();
+  }
+  clearTimeout(timer[id]); timer[id] = setTimeout(() => { delete timer[id]; salva("voci", id); }, 500);
 });
-$("#scelta").addEventListener("change", (e) => { attiva(e.target.value); salva(); if (rotta()[0] === "commessa") location.hash = "commesse"; disegna(); });
-window.addEventListener("hashchange", () => { disegna(); scrollTo(0, 0); });
-window.addEventListener("storage", (e) => { if (e.key === CHIAVE && e.newValue) { const id = B.id; carica(); attiva(id); disegna(); } }); // stessa app aperta in due schede
+const svuota = () => { for (const id in timer) { clearTimeout(timer[id]); delete timer[id]; salva("voci", id); } };
+$("#app").addEventListener("change", (ev) => {
+  const e = ev.target, { id, f } = e.dataset; if (!D.voci[id]) return;
+  svuota();
+  if (f !== "nome") { const x = leggi(e.value); if (!Number.isNaN(x)) e.value = f[0] === "m" ? mostra(x) : x === null ? "" : F2.format(x); }
+});
+$("#app").addEventListener("focusout", () => setTimeout(() => { if (attesa && document.activeElement?.tagName !== "INPUT") disegna(); }, 400));
+addEventListener("pagehide", svuota); document.addEventListener("visibilitychange", () => { if (document.hidden) svuota(); });
 
-/* ---------- Azioni ---------- */
-const vai = (h) => { if (location.hash === "#" + h) disegna(); else location.hash = h; };
-const aggiungi = (b) => { S.budget.push(b); attiva(b.id); salva(); vai("riepilogo"); };
-const copia = (o) => JSON.parse(JSON.stringify(o));
-const ultimaRiga = () => $$("#pagina tbody tr td:first-child :is(input,select)").pop()?.focus();
+let siFa = null;
+const chiedi = (testo, si, fa) => { $("#dtxt").textContent = testo; $("#dsi").textContent = si; siFa = fa; $("#dlg").showModal(); };
+$("#dsi").onclick = () => { $("#dlg").close(); siFa?.(); }; $("#dno").onclick = () => $("#dlg").close();
+
+const nuovoId = () => "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Nei trimestri già consolidati una voce nuova vale zero, così i totali chiusi non cambiano.
+function aggiungi(nome, mesi) {
+  const id = nuovoId(), k = chiusi(), max = Math.max(0, ...voci().map(([, v]) => v.ordine));
+  D.voci[id] = { anno, nome, ordine: max + 1, mesi: mesi.map((x, m) => (k[Math.floor(m / 3)] ? 0 : x)), cons: k.map((c) => (c ? 0 : null)) };
+  salva("voci", id);
+}
+const chiudi = (q, x) => { const c = [...chiusi()]; c[q] = x; D.anni[anno] = { chiusi: c }; salva("anni", String(anno)); disegna(); };
 const AZ = {
-  stampa: () => print(),
-  excel: () => scarica(new Blob([excel()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nomeFile(B.nome) + ".xlsx"),
-  "nuova-commessa": () => { const c = nuovaCommessa(B.anno); B.commesse.push(c); salva(); vai("commessa/" + c.id); },
-  "duplica-commessa": (i) => { const c = { ...copia(B.commesse[i]), id: nuovoId() }; c.nome += " (copia)"; B.commesse.push(c); salva(); vai("commessa/" + c.id); },
-  "elimina-commessa": (i) => {
-    const c = B.commesse[i], n = B.consuntivi.filter((x) => x.commessa === c.id).length;
-    if (!confirm(`Eliminare "${nomeC(c)}"${n ? ` e i suoi ${n} consuntivi` : ""}?`)) return;
-    B.commesse.splice(i, 1); B.consuntivi = B.consuntivi.filter((x) => x.commessa !== c.id); salva(); vai("commesse");
+  tipiche() { TIPICHE.forEach((t) => aggiungi(t, Array(12).fill(0))); vista = 0; disegna(); },
+  copia() { voci(anno - 1).forEach(([, v]) => aggiungi(v.nome, v.mesi)); disegna(); },
+  ripeti(id) {
+    const v = D.voci[id], da = vista * 3, x = v.mesi[da], k = chiusi(), dopo = MESI.map((_, m) => m).filter((m) => m > da && !k[Math.floor(m / 3)]);
+    const fa = () => { dopo.forEach((m) => { v.mesi[m] = x; }); salva("voci", id); disegna(); };
+    if (dopo.some((m) => v.mesi[m] && v.mesi[m] !== x)) chiedi(`Scrivere ${F2.format(x)} € per "${v.nome}" in tutti i mesi dopo ${MESI[da].toLowerCase()}? Gli importi già inseriti verranno sostituiti.`, "Sostituisci", fa); else fa();
   },
-  "nuova-voce": (i) => { B.commesse[i].voci.push(nuovaVoce(B.commesse[i].voci.at(-1)?.cat)); salva(); disegna(); ultimaRiga(); },
-  "elimina-voce": (ij) => { const [i, j] = ij.split("."); B.commesse[i].voci.splice(j, 1); salva(); disegna(); },
-  "nuova-spesa": (tipo) => { B.spese.push(nuovaSpesa(tipo)); salva(); disegna(); ultimaRiga(); },
-  "elimina-spesa": (i) => { if (B.spese[i].importo && !confirm(`Eliminare "${B.spese[i].desc}"?`)) return; B.spese.splice(i, 1); salva(); disegna(); },
-  "nuovo-consuntivo": () => { const u = B.consuntivi.at(-1); B.consuntivi.push({ id: nuovoId(), mese: u ? u.mese : new Date().getMonth(), commessa: u ? u.commessa : B.commesse[0]?.id || "", voce: u ? u.voce : B.commesse[0] ? "ricavi" : "struttura", desc: "", importo: 0 }); salva(); disegna(); ultimaRiga(); },
-  "elimina-consuntivo": (i) => { if (B.consuntivi[i].importo && !confirm("Eliminare questo consuntivo?")) return; B.consuntivi.splice(i, 1); salva(); disegna(); },
-  approva: () => { if (B.stato === "approvato" && !confirm("Riaprire il budget approvato? Gli scostamenti cambieranno se modifichi i valori.")) return; B.stato = B.stato === "bozza" ? "approvato" : "bozza"; salva(); disegna(); },
-  duplica: () => aggiungi({ ...copia(B), id: nuovoId(), nome: B.nome + " (revisione)", stato: "bozza" }),
-  nuovo: () => aggiungi(nuovoBudget(B.anno + 1, { impresa: B.impresa })),
-  elimina: () => { if (!confirm(`Eliminare "${B.nome}" con commesse e consuntivi? Non si può annullare.`)) return; S.budget = S.budget.filter((b) => b !== B); if (!S.budget.length) S.budget.push(nuovoBudget(B.anno)); attiva(S.budget[0].id); salva(); vai("riepilogo"); },
-  esporta: () => scarica(new Blob([JSON.stringify({ tipo: "budget-edile", v: 1, esportato: new Date().toISOString(), budget: S.budget }, null, 1)], { type: "application/json" }), `Budget copia ${new Date().toISOString().slice(0, 10)}.json`),
-  esempio: () => aggiungi(esempio()),
+  elimina(id) {
+    const v = D.voci[id], fa = () => { clearTimeout(timer[id]); delete timer[id]; delete D.voci[id]; salva("voci", id); disegna(); };
+    if (v.mesi.some(Boolean) || v.cons.some(Boolean)) chiedi(`Eliminare "${v.nome}" da tutto il ${anno}, con previsti e consolidati?`, "Elimina", fa); else fa();
+  },
+  consolida() {
+    const q = vista, vuote = voci().filter(([, v]) => v.cons[q] === null);
+    if ($("#app [aria-invalid=true]")) return errore("C'è un importo scritto male: correggilo prima di consolidare.");
+    if (!vuote.length) return chiudi(q, true);
+    chiedi(`Manca il costo consolidato di: ${vuote.map(([, v]) => v.nome).join(", ")}. Puoi annullare e scriverlo, oppure usare l'importo previsto.`, "Usa il previsto e consolida", () => { vuote.forEach(([id, v]) => { v.cons[q] = prev(v, q); salva("voci", id); }); chiudi(q, true); });
+  },
+  riapri() { chiudi(vista, false); },
+  async excel() {
+    const V = voci(), k = chiusi(), tot = (r) => ["Totale", ...r[0].slice(1).map((_, i) => somma(r.map((x) => (typeof x[i + 1] === "number" ? x[i + 1] : 0))))];
+    const a = V.map(([, v]) => [v.nome, ...v.mesi, somma(v.mesi)]), b = V.map(([, v]) => [v.nome, ...Q.flatMap((q) => [prev(v, q), v.cons[q] ?? ""]), somma(Q.map((q) => agg(v, q)))]);
+    const dati = excel({ "Previsto per mese": [["#Costi previsti " + anno, ...M3.map((m) => "#" + m), "#Anno"], ...a, tot(a)], "Trimestri": [["#Voce", ...Q.flatMap((q) => [`#${q + 1}° trim. previsto`, `#${q + 1}° trim. ${k[q] ? "consolidato" : "reale (aperto)"}`]), "#Anno aggiornato"], ...b, tot(b)] });
+    const blob = new Blob([dati], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename = `Costi ${anno}.xlsx`;
+    if (window.claude?.use) { const d = await claude.use("downloads"); if (!d) return errore("Da qui non si può scaricare: apri la pagina dal computer."); try { await d.save({ filename, data: blob }); } catch { /* rifiutato da chi usa la pagina */ } return; }
+    const l = document.createElement("a"); l.href = URL.createObjectURL(blob); l.download = filename; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 9999);
+  },
 };
-$("#pagina").addEventListener("click", (e) => { const b = e.target.closest("[data-az]"); if (b) AZ[b.dataset.az](b.dataset.i); });
-const nomeFile = (t) => t.replace(/[\\/:*?"<>|]/g, "-").trim() || "Budget";
-function scarica(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
-async function importa(f) {
-  if (!f) return;
-  let nuovi;
-  try { const d = JSON.parse(await f.text()); if (d.tipo !== "budget-edile" || !Array.isArray(d.budget) || !d.budget.length) throw 0; nuovi = d.budget.map(sistema); }
-  catch { alert("Questo file non è una copia di sicurezza dei budget."); return disegna(); }
-  const uguali = nuovi.filter((n) => S.budget.some((b) => b.id === n.id));
-  if (uguali.length && !confirm(`Questi budget ci sono già e verranno sostituiti con quelli del file: ${uguali.map((b) => b.nome).join(", ")}. Continuare?`)) return disegna();
-  S.budget = [...S.budget.filter((b) => !nuovi.some((n) => n.id === b.id)), ...nuovi]; attiva(nuovi[0].id); salva(); vai("riepilogo");
-}
-function esempio() {
-  const a = B.anno, v = nuovaVoce, val = { "Personale di sede (tecnici e amministrativi)": 96000, "Compensi amministratori": 36000, "Affitto sede e magazzino": 18000, "Utenze e telefonia": 6000, "Consulenze (fiscale, lavoro, legale)": 14000, "Assicurazioni e fideiussioni": 12000, "Attestazione SOA e certificazioni": 5000, "Automezzi e carburante di sede": 9000, "Software e attrezzature d'ufficio": 4000, "Gare e spese commerciali": 5000, "Formazione e sicurezza aziendale": 3000, "Ammortamento mezzi e attrezzature": 24000, "Interessi e commissioni bancarie": 9000, "Incasso crediti dell'anno precedente": 160000, "Pagamento debiti dell'anno precedente": 110000 };
-  const b = nuovoBudget(a, { nome: `ESEMPIO ${a} (dati inventati)`, impresa: "Impresa di esempio", saldo: 80000 });
-  b.spese.forEach((s) => { s.importo = val[s.desc] || 0; });
-  b.commesse = [
-    nuovaCommessa(a, { codice: "C01", nome: "Scuola primaria, adeguamento sismico", committente: "Comune (esempio)", importo: 1200000, gia: 300000, inizioA: a - 1, inizioM: 8, fineM: 8, ritenuta: 0.5, voci: [v("mano", "Squadra opere edili", "ore", 6000, 32), v("mat", "Calcestruzzo e acciaio", "a corpo", 1, 190000), v("sub", "Impianti", "a corpo", 1, 230000), v("noli", "Ponteggi e gru", "mesi", 9, 7000), v("tras", "Trasporti e discarica", "a corpo", 1, 22000), v("sic", "Apprestamenti di sicurezza", "a corpo", 1, 25000)] }),
-    nuovaCommessa(a, { codice: "C02", nome: "Palazzina residenziale", committente: "Privato (esempio)", importo: 900000, inizioM: 2, fineA: a + 1, fineM: 1, voci: [v("mano", "Squadra strutture", "ore", 6500, 32), v("mat", "Materiali", "a corpo", 1, 240000), v("sub", "Impianti e serramenti", "a corpo", 1, 210000), v("noli", "Mezzi e attrezzature", "mesi", 12, 4500)] }),
-    nuovaCommessa(a, { codice: "G03", nome: "Manutenzione strade", committente: "Provincia (esempio)", stato: "trattativa", prob: 40, importo: 400000, inizioM: 5, fineM: 10, voci: [v("mano", "Squadra stradale", "ore", 2500, 31), v("mat", "Conglomerato bituminoso", "t", 1500, 92), v("noli", "Fresa e finitrice", "giorni", 40, 1600), v("tras", "Trasporti e discarica", "a corpo", 1, 28000)] })];
-  return b;
-}
+$("#app").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.v) { svuota(); vista = Number(b.dataset.v); ricorda(); disegna(); } else if (b.dataset.az) { svuota(); AZ[b.dataset.az](b.dataset.id); }
+});
+$("#app").addEventListener("submit", (ev) => {
+  ev.preventDefault(); const nome = $("#nv-nome").value.trim(), x = leggi($("#nv-imp").value);
+  if (Number.isNaN(x)) return $("#nv-imp").setAttribute("aria-invalid", true);
+  if (nome) { aggiungi(nome, Array(12).fill(x ?? 0)); disegna(); $("#nv-nome").focus(); }
+});
+const cambia = (d) => { svuota(); anno += d; ricorda(); disegna(); };
+$("#giu").onclick = () => cambia(-1); $("#su").onclick = () => cambia(1);
 
-/* ---------- Excel (scritto a mano: zip senza compressione, nessuna libreria) ---------- */
-function fogli() {
-  const r = calcola(B), q = confronta(B, r, fino), tm = (n) => ["#" + n, ...M3, "Totale"], rm = (n, a, t = somma(a)) => [n, ...a, t];
-  return {
-    "Conto economico": [["#" + B.nome], ["Impresa", B.impresa], ["Trattative", SCENARI[B.scenario]], [], tm("€"), rm("Ricavi", r.ricavi), ...Object.entries(CAT).map(([k, n]) => rm(n, r.costi[k])), rm("Margine delle commesse", r.margine), rm("Spese generali", r.tipo.struttura), rm("Margine operativo lordo", r.mol), rm("Ammortamenti", r.tipo.ammortamenti), rm("Risultato operativo", r.operativo), rm("Oneri finanziari", r.tipo.finanziari), rm("Risultato prima delle imposte", r.lordo), ["Imposte stimate", ...Array(12).fill(""), r.imposte], ["Utile netto stimato", ...Array(12).fill(""), r.netto]],
-    "Cassa": [tm("€"), rm("Incassi dalle commesse", r.incassi), rm("Altre entrate", r.tipo.entrata), ...Object.entries(CAT).map(([k, n]) => rm(n, r.pagamenti[k])), rm("Spese generali", r.tipo.struttura), rm("Oneri finanziari", r.tipo.finanziari), rm("Investimenti", r.tipo.investimento), rm("Rimborso prestiti", r.tipo.rimborso), rm("Imposte", r.tipo.imposte), rm("Altre uscite", r.tipo.uscita), rm("Entrate meno uscite", r.flusso), rm("Saldo a fine mese", r.saldo, r.saldo[11])],
-    "Commesse": [["#Commessa", "#Committente", "#Stato", "#Contratto", "#Già eseguito", "#Costi per finire", "#Ricavi " + B.anno, "#Costi " + B.anno, "#Margine " + B.anno], ...r.com.map((x) => [nomeC(x.c), x.c.committente, STATI[x.c.stato], x.c.importo, x.c.gia, x.costoFinire, x.tr, x.tc, x.tr - x.tc])],
-    "Costi di commessa": [["#Commessa", "#Categoria", "#Descrizione", "#Unità", "#Quantità", "#Prezzo", "#Importo"], ...B.commesse.flatMap((c) => c.voci.map((v) => [nomeC(c), CAT[v.cat], v.desc, v.um, v.qta, v.prezzo, v.qta * v.prezzo]))],
-    "Spese generali": [["#Descrizione", "#Tipo", "#Quando", "#Importo annuo"], ...B.spese.map((s) => [s.desc, { ...TIPI_CE, ...TIPI_CASSA }[s.tipo], RIP[s.rip], s.importo])],
-    "Scostamenti": [["#Da gennaio a " + MESI[fino].toLowerCase(), "#Budget", "#Consuntivo", "#Differenza"], ...q.voci.map((v) => [v.nome, v.bud, v.con, v.delta]), [], ["#Commessa", "#Ricavi budget", "#Ricavi reali", "#Costi budget", "#Costi reali", "#Margine budget", "#Margine reale"], ...q.commesse.map((x) => [x.nome, x.rb, x.rc, x.cb, x.cc, x.mb, x.mc])],
-  };
-}
-function excel() {
-  const F = fogli(), nomi = Object.keys(F), T = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = "http://schemas.openxmlformats.org/", x = (t) => esc(String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""));
+/* Excel scritto a mano: zip senza compressione, nessuna libreria */
+function excel(F) {
+  const nomi = Object.keys(F), T = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = "http://schemas.openxmlformats.org/", x = (t) => esc(String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""));
   // Le intestazioni sono segnate da "#" nella prima cella della riga.
   const foglio = (righe) => T + `<worksheet xmlns="${NS}spreadsheetml/2006/main"><cols><col min="1" max="1" width="38" customWidth="1"/><col min="2" max="14" width="15" customWidth="1"/></cols><sheetData>${righe.map((r, i) => { const h = typeof r[0] === "string" && r[0][0] === "#" && r.slice(1).every((c) => typeof c === "string"); return `<row r="${i + 1}">${r.map((c, j) => { const p = String.fromCharCode(65 + j) + (i + 1); return typeof c === "number" ? `<c r="${p}" s="1"><v>${Math.round(c * 100) / 100}</v></c>` : c === "" ? "" : `<c r="${p}" t="inlineStr" s="${h ? 2 : 0}"><is><t xml:space="preserve">${x(h ? c.replace(/^#/, "") : c)}</t></is></c>`; }).join("")}</row>`; }).join("")}</sheetData></worksheet>`;
   const f = {
@@ -476,7 +267,8 @@ function excel() {
   return tutto;
 }
 
-carica(); disegna();
+disegna(); avvia();
+}
 </script>
 </body>
 </html>

@@ -9,7 +9,7 @@ I verbali restano sui dispositivi. Quelli inviati dai colleghi passano dallo scr
 - `risorse/`: logo, caratteri Montserrat (licenza OFL), librerie pdfmake 0.2.23 e docx (licenza MIT), incorporati nell'app.
 - `strumenti/`: script che uniscono sorgenti e risorse nell'app pubblicata.
 - `script/Codice.gs`: lo script Google (archivio comune) da incollare in script.google.com. Non contiene chiavi: le crea lui al primo collegamento.
-- `budget/`: app separata per il budget dell'impresa edile, in un solo file `index.html` scritto a mano (nessuna ricostruzione). Vedi `budget/README.md`.
+- `budget/`: app separata "Costi previsionali" (costi previsti per mese, consolidati ogni 3 mesi), in un solo file `index.html` scritto a mano (nessuna ricostruzione). Vedi `budget/README.md`.
 - Nella cartella principale ci sono i file **pubblicati**: `index.html`, `sw.js`, `manifest.webmanifest` e le icone. Sono generati: non modificarli a mano.
 
 ## Modificare l'app

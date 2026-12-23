@@ -1,15 +1,9 @@
-# Budget impresa edile
+# Costi previsionali
 
-App in un solo file: `index.html`. Si apre con un doppio clic nel browser e funziona senza internet. È indipendente dai Verbali.
+App in un solo file, `index.html`, indipendente dai Verbali. Per ogni voce di costo: importi previsti mese per mese e costo consolidato ogni 3 mesi.
 
-## Come calcola
-- **Commesse**: i lavori da eseguire (contratto meno già eseguito) si distribuiscono in parti uguali tra inizio e fine, oppure mese per mese a mano. I costi "per finire" maturano in proporzione ai lavori.
-- **Trattative**: escluse, pesate per probabilità o contate al 100%, a scelta.
-- **Conto economico**: ricavi − costi di commessa − spese generali − ammortamenti − oneri finanziari. Imposte stimate con un'aliquota unica (27,9% modificabile).
-- **Cassa**: IVA esclusa; incassi e pagamenti spostati dei mesi indicati. La ritenuta a garanzia resta fra i crediti di fine anno. Le imposte entrano in cassa solo se inserite fra gli altri movimenti.
-- **Scostamenti**: consuntivi e budget cumulati da gennaio al mese scelto.
-
-## Regole
-- I dati stanno nel browser (localStorage `budget-edile-v1`) e nel file di copia (`tipo: "budget-edile"`): aggiungere campi, non rinominarli.
-- L'archivio è pubblico: non caricare qui budget reali o copie di sicurezza.
-- Prima di pubblicarla su GitHub Pages: il service worker dei Verbali intercetta anche `/budget/` e aprirebbe i Verbali. Va escluso quel percorso in `strumenti/pwa.py`, aumentando la versione.
+- **Consolida il trimestre**: blocca il trimestre; nei totali dell'anno i costi reali sostituiscono il previsto. Si può riaprire.
+- **Anno aggiornato** = trimestri consolidati + previsto degli altri.
+- **Dati**: nella pagina su claude.ai stanno nel suo archivio (`voci`, `anni`); aperta come file, nel browser (localStorage `costi-previsionali-v1`). Aggiungere campi, non rinominarli.
+- L'archivio GitHub è pubblico: non caricarci costi reali.
+- Non pubblicarla su GitHub Pages senza escludere `/budget/` dal service worker dei Verbali (`strumenti/pwa.py`), che altrimenti aprirebbe i Verbali.
